@@ -30,7 +30,7 @@ val KomaShapes = Shapes(
 
 @Composable
 fun KomaTLTheme(
-    themePreset: AppThemePreset = AppThemePreset.REM_GLOW,
+    themePreset: AppThemePreset = AppThemePreset.REM_MIST,
     content: @Composable () -> Unit
 ) {
     val target = paletteFor(themePreset)

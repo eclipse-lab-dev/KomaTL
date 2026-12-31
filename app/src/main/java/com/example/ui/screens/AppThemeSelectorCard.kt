@@ -224,7 +224,11 @@ private fun ThemePresetPill(
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    text = if (previewPalette.isLight) "Frosted White Glass" else "Midnight Ambient",
+                    text = when {
+                        previewPalette.isLight -> "Frosted White Glass"
+                        previewPalette.isAmoled -> "Pure Black OLED"
+                        else -> "Midnight Ambient"
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = activePalette.textMuted,
                     maxLines = 1,

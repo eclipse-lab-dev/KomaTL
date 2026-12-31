@@ -245,12 +245,12 @@ fun SettingsScreen(
                 )
             }
 
-            // 1. App Theme (Rem Glow dark & Rem Mist frosted pearl-white)
+            // 1. App Theme (Rem Mist frosted pearl-white & AMOLED Ghost pure black)
             item(key = "app_theme_section") {
                 SettingsAccordionItem(
                     icon = Icons.Default.Palette,
                     title = stringResource(R.string.settings_theme_section),
-                    subtitle = "Switch between Rem Glow & Rem Mist glass",
+                    subtitle = "Switch between Rem Mist & AMOLED Ghost",
                     badgeText = settings.themePreset.displayName,
                     expanded = expandedSection == "theme",
                     onToggle = { expandedSection = if (expandedSection == "theme") null else "theme" },

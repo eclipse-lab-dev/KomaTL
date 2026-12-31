@@ -30,30 +30,7 @@ data class KomaThemePalette(
     val isLight: Boolean = false
 )
 
-// 1. Rem Glow (Midnight Navy + Ice-Blue + Ambient Glass)
-val RemGlowPalette = KomaThemePalette(
-    background = Color(0xFF070B14),
-    surface = Color(0xCC0E1629),
-    surfaceVariant = Color(0xD615203A),
-    surfaceElevated = Color(0xEB182542),
-    navSurface = Color(0xCC0B1324),
-    border = Color(0x668CC8FF),
-    borderSubtle = Color(0x2E8CC8FF),
-    primary = Color(0xFF8CC8FF),
-    onPrimary = Color(0xFF051224),
-    primaryContainer = Color(0x388CC8FF),
-    onPrimaryContainer = Color(0xFFDCEEFF),
-    secondary = Color(0xFFF4A7C6),
-    onSecondary = Color(0xFF2B0E1D),
-    secondaryContainer = Color(0x38F4A7C6),
-    onSecondaryContainer = Color(0xFFFFDCEB),
-    textPrimary = Color(0xFFF2F6FF),
-    textMuted = Color(0xFF96AACD),
-    isAmoled = false,
-    isLight = false
-)
-
-// 2. Rem Mist (Rem Hair Ice-Blue + Pearl White Mixed + Ambient Translucent Frosted Glass)
+// 1. Rem Mist (Default — Rem Hair Ice-Blue + Pearl White Mixed + Ambient Translucent Frosted Glass)
 val RemMistPalette = KomaThemePalette(
     background = Color(0xFFECF4FF),
     surface = Color(0xBFFFFFFF),
@@ -76,13 +53,36 @@ val RemMistPalette = KomaThemePalette(
     isLight = true
 )
 
+// 2. AMOLED Ghost (Pure Black Monochrome OLED)
+val AmoledGhostPalette = KomaThemePalette(
+    background = Color(0xFF000000),
+    surface = Color(0xCC0F0F11),
+    surfaceVariant = Color(0xD618181B),
+    surfaceElevated = Color(0xE61F1F23),
+    navSurface = Color(0xE608080A),
+    border = Color(0x52FFFFFF),
+    borderSubtle = Color(0x24FFFFFF),
+    primary = Color(0xFFFFFFFF),
+    onPrimary = Color(0xFF000000),
+    primaryContainer = Color(0x29FFFFFF),
+    onPrimaryContainer = Color(0xFFFAFAFA),
+    secondary = Color(0xFFD4D4D8),
+    onSecondary = Color(0xFF000000),
+    secondaryContainer = Color(0x24D4D4D8),
+    onSecondaryContainer = Color(0xFFE4E4E7),
+    textPrimary = Color(0xFFFAFAFA),
+    textMuted = Color(0xFF8E8E93),
+    isAmoled = true,
+    isLight = false
+)
+
 fun paletteFor(preset: AppThemePreset): KomaThemePalette = when (preset) {
-    AppThemePreset.REM_GLOW -> RemGlowPalette
     AppThemePreset.REM_MIST -> RemMistPalette
+    AppThemePreset.AMOLED_GHOST -> AmoledGhostPalette
 }
 
-val LocalKomaThemeColors = compositionLocalOf { RemGlowPalette }
-val LocalAppThemePreset = compositionLocalOf { AppThemePreset.REM_GLOW }
+val LocalKomaThemeColors = compositionLocalOf { RemMistPalette }
+val LocalAppThemePreset = compositionLocalOf { AppThemePreset.REM_MIST }
 
 // Dynamic theme-aware tokens so every screen smoothly follows the active animated palette
 val AbyssalBackground: Color

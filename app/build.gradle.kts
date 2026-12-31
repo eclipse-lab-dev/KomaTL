@@ -16,8 +16,8 @@ android {
     applicationId = "com.rahuldebnath.komatl"
     minSdk = 24
     targetSdk = 36
-    versionCode = 31
-    versionName = "2.9.1"
+    versionCode = 32
+    versionName = "2.9.2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

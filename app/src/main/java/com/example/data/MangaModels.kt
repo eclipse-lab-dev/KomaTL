@@ -150,25 +150,25 @@ enum class AppThemePreset(
     val displayName: String,
     val tagline: String
 ) {
-    REM_GLOW(
-        id = "rem_glow",
-        displayName = "Rem Glow",
-        tagline = "Midnight navy & ice-blue glass"
-    ),
     REM_MIST(
         id = "rem_mist",
         displayName = "Rem Mist",
         tagline = "Rem hair blue & frosted white glass"
+    ),
+    AMOLED_GHOST(
+        id = "amoled_ghost",
+        displayName = "AMOLED Ghost",
+        tagline = "Pure black monochrome"
     );
 
     companion object {
         fun fromStored(value: String?): AppThemePreset {
             val trimmed = value?.trim().orEmpty()
-            if (trimmed.isEmpty()) return REM_GLOW
+            if (trimmed.isEmpty()) return REM_MIST
             return entries.firstOrNull {
                 it.name.equals(trimmed, ignoreCase = true) ||
                     it.id.equals(trimmed, ignoreCase = true)
-            } ?: REM_GLOW
+            } ?: REM_MIST
         }
     }
 }
@@ -263,7 +263,7 @@ data class AppSettings(
     val apiKeys: List<ApiKeyEntry> = emptyList(),
     val modelPreset: ModelPreset = ModelPreset.GEMINI_3_5_FLASH_LITE,
     val customModelId: String = "",
-    val themePreset: AppThemePreset = AppThemePreset.REM_GLOW,
+    val themePreset: AppThemePreset = AppThemePreset.REM_MIST,
     val engineMode: TranslationEngineMode = TranslationEngineMode.AUTO_CHAIN,
     val groqApiKey: String = "",
     val cloudflareAccountId: String = "",

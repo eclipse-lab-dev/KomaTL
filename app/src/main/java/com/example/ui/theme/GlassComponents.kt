@@ -51,8 +51,8 @@ fun AuroraGlassBackdrop(
         label = "ThemeOrbDrift"
     )
 
-    val bgBrush = if (palette.isLight) {
-        Brush.verticalGradient(
+    val bgBrush = when {
+        palette.isLight -> Brush.verticalGradient(
             colors = listOf(
                 Color(0xFFE3F0FF),
                 Color(0xFFF6FAFF),
@@ -60,8 +60,13 @@ fun AuroraGlassBackdrop(
                 Color(0xFFECF4FF)
             )
         )
-    } else {
-        Brush.verticalGradient(
+        palette.isAmoled -> Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFF000000),
+                Color(0xFF000000)
+            )
+        )
+        else -> Brush.verticalGradient(
             colors = listOf(
                 Color(0xFF070C18),
                 palette.background,
@@ -75,6 +80,27 @@ fun AuroraGlassBackdrop(
             .fillMaxSize()
             .background(bgBrush)
             .drawBehind {
+                if (palette.isAmoled) {
+                    val silverAlpha = 0.055f
+                    val topOrbCenter = Offset(
+                        x = size.width * (0.80f - 0.08f * drift),
+                        y = size.height * (0.08f + 0.04f * drift)
+                    )
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = silverAlpha),
+                                Color.Transparent
+                            ),
+                            center = topOrbCenter,
+                            radius = size.width * 0.72f
+                        ),
+                        radius = size.width * 0.72f,
+                        center = topOrbCenter
+                    )
+                    return@drawBehind
+                }
+
                 val primaryAlpha = if (palette.isLight) 0.42f else 0.18f
                 val secondaryAlpha = if (palette.isLight) 0.28f else 0.11f
                 val thirdAlpha = if (palette.isLight) 0.24f else 0.08f
@@ -137,7 +163,7 @@ fun AuroraGlassBackdrop(
 }
 
 /**
- * Translucent ambient frosted glass card with luminous top sheen and crisp ice-blue rim.
+ * Translucent ambient frosted glass card with luminous top sheen and crisp ice-blue / silver rim.
  */
 @Composable
 fun GlassCard(
@@ -150,23 +176,28 @@ fun GlassCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalKomaThemeColors.current
-    val borderBrush = if (accentBorderColor != null) {
-        Brush.linearGradient(
+    val borderBrush = when {
+        accentBorderColor != null -> Brush.linearGradient(
             colors = listOf(
                 accentBorderColor.copy(alpha = 0.85f),
                 accentBorderColor.copy(alpha = 0.35f)
             )
         )
-    } else if (palette.isLight) {
-        Brush.linearGradient(
+        palette.isLight -> Brush.linearGradient(
             colors = listOf(
                 Color.White.copy(alpha = 0.92f),
                 Color(0xFF8CC8FF).copy(alpha = 0.55f),
                 Color.White.copy(alpha = 0.70f)
             )
         )
-    } else {
-        Brush.linearGradient(
+        palette.isAmoled -> Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.28f),
+                Color.White.copy(alpha = 0.10f),
+                Color.White.copy(alpha = 0.20f)
+            )
+        )
+        else -> Brush.linearGradient(
             colors = listOf(
                 Color(0xFF8CC8FF).copy(alpha = 0.34f),
                 palette.borderSubtle,

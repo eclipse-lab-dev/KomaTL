@@ -268,7 +268,7 @@
 
     <!-- App Theme Selector & Redesigned Update Dialog -->
     <string name="settings_theme_section">App Theme</string>
-    <string name="settings_theme_subtitle">Switch smoothly between Rem Glow dark and Rem Mist frosted pearl-white glass.</string>
+    <string name="settings_theme_subtitle">Switch smoothly between Rem Mist frosted white glass and AMOLED Ghost pure black.</string>
     <string name="settings_update_ready_title">Update Ready</string>
     <string name="settings_update_ready_subtitle">A newer version of Waifu Scans is ready to install.</string>
     <string name="settings_update_inplace_badge">In-place • Keeps all data</string>
