@@ -223,7 +223,7 @@ fun SettingsScreen(
                 .widthIn(max = 720.dp)
                 .fillMaxSize()
                 .testTag("settings_screen_list"),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 112.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 132.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "settings_header") {

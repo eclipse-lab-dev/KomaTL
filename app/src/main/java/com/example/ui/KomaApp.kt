@@ -132,6 +132,7 @@ import com.example.ui.theme.GlassNavSurface
 import com.example.ui.theme.GlassSurface
 import com.example.ui.theme.GlassSurfaceHighest
 import com.example.ui.theme.KomaTLTheme
+import com.example.ui.theme.LocalKomaThemeColors
 import com.example.ui.theme.glassBorderBrush
 import com.example.update.ApkDownloadProgress
 import com.example.update.ApkDownloadResult
@@ -667,6 +668,8 @@ private fun KomaAppContent(
                                     pressedElevation = 2.dp
                                 ),
                                 modifier = Modifier
+                                    .navigationBarsPadding()
+                                    .padding(bottom = 82.dp)
                                     .border(
                                         BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
                                         RoundedCornerShape(20.dp)
@@ -674,21 +677,12 @@ private fun KomaAppContent(
                                     .testTag("import_manga_fab")
                             )
                         }
-                    },
-                    bottomBar = {
-                        if (!useNavRail) {
-                            GlassPillBottomBar(
-                                selectedTab = selectedTab,
-                                queueCount = uiState.queuedChapterIds.size,
-                                onSelectTab = { selectedTab = it }
-                            )
-                        }
                     }
                 ) { innerPadding ->
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(innerPadding)
+                            .padding(top = innerPadding.calculateTopPadding())
                     ) {
                         AnimatedContent(
                             targetState = selectedTab,
@@ -943,9 +937,37 @@ private fun GlassPillBottomBar(
     onSelectTab: (KomaTab) -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val palette = LocalKomaThemeColors.current
+
+    val scrimBrush = if (palette.isLight) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.Transparent,
+                Color(0xFFECF4FF).copy(alpha = 0.24f),
+                Color(0xFFDCEBFF).copy(alpha = 0.56f)
+            )
+        )
+    } else if (palette.isAmoled) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.Transparent,
+                Color.Black.copy(alpha = 0.35f),
+                Color.Black.copy(alpha = 0.72f)
+            )
+        )
+    } else {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.Transparent,
+                palette.background.copy(alpha = 0.45f)
+            )
+        )
+    }
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .background(scrimBrush)
             .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
@@ -957,19 +979,21 @@ private fun GlassPillBottomBar(
             KomaTab.entries.forEach { tab ->
                 val isSelected = selectedTab == tab
                 val orbBg by animateColorAsState(
-                    targetValue = if (isSelected) {
-                        colorScheme.primary.copy(alpha = 0.24f)
-                    } else {
-                        GlassNavSurface
+                    targetValue = when {
+                        isSelected && palette.isLight -> colorScheme.primary.copy(alpha = 0.22f)
+                        isSelected -> colorScheme.primary.copy(alpha = 0.20f)
+                        palette.isLight -> Color.White.copy(alpha = 0.44f)
+                        palette.isAmoled -> Color(0xFF141418).copy(alpha = 0.52f)
+                        else -> GlassNavSurface
                     },
                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                     label = "OrbBg_${tab.route}"
                 )
                 val orbBorder by animateColorAsState(
-                    targetValue = if (isSelected) {
-                        colorScheme.primary.copy(alpha = 0.85f)
-                    } else {
-                        colorScheme.primary.copy(alpha = 0.22f)
+                    targetValue = when {
+                        isSelected -> colorScheme.primary.copy(alpha = 0.85f)
+                        palette.isLight -> Color.White.copy(alpha = 0.82f)
+                        else -> colorScheme.primary.copy(alpha = 0.28f)
                     },
                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                     label = "OrbBorder_${tab.route}"
@@ -983,34 +1007,50 @@ private fun GlassPillBottomBar(
                     animationSpec = tween(220),
                     label = "OrbTint_${tab.route}"
                 )
+                val orbSheen = if (palette.isLight) {
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.48f),
+                            Color(0xFF8CC8FF).copy(alpha = 0.08f)
+                        )
+                    )
+                } else {
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.14f),
+                            Color.Transparent
+                        )
+                    )
+                }
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = orbBg,
-                        border = BorderStroke(if (isSelected) 1.6.dp else 1.dp, orbBorder),
-                        shadowElevation = 10.dp,
+                    Box(
                         modifier = Modifier
-                            .size(50.dp)
+                            .size(52.dp)
                             .clip(CircleShape)
+                            .background(orbBg)
+                            .background(orbSheen)
+                            .border(
+                                BorderStroke(if (isSelected) 1.5.dp else 1.dp, orbBorder),
+                                CircleShape
+                            )
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
-                                indication = ripple(color = colorScheme.primary.copy(alpha = 0.35f)),
+                                indication = ripple(color = colorScheme.primary.copy(alpha = 0.30f)),
                                 onClick = { onSelectTab(tab) }
                             )
-                            .testTag("nav_bar_${tab.route}")
+                            .testTag("nav_bar_${tab.route}"),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            TabIconWithOptionalBadge(
-                                tab = tab,
-                                selected = isSelected,
-                                queueCount = queueCount,
-                                tint = contentTint
-                            )
-                        }
+                        TabIconWithOptionalBadge(
+                            tab = tab,
+                            selected = isSelected,
+                            queueCount = queueCount,
+                            tint = contentTint
+                        )
                     }
                     Box(
                         modifier = Modifier
