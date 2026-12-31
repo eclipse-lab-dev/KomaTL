@@ -4,6 +4,6 @@
     <foreground>
         <inset
             android:drawable="@drawable/komatl_logo"
-            android:inset="26%" />
+            android:inset="16%" />
     </foreground>
 </adaptive-icon>

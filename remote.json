@@ -1,7 +1,7 @@
 {
-  "latestVersion": "2.8.0",
-  "latestVersionCode": 27,
-  "releaseNotes": "- Rebranded to Waifu Scans with the exact full uncropped Rem artwork as the app icon (adaptive-safe inset so zero pixels are clipped)\n- Updated companion reader links & cloud sync labels to Waifu Heaven\n- Updated GitHub org links to eclipse-lab-dev with legacy Kana APK release compatibility\n- Seamless in-place upgrade (same package & signing key) preserving your library, API keys, and shared Gist sync",
+  "latestVersion": "2.8.1",
+  "latestVersionCode": 28,
+  "releaseNotes": "- Fixed Waifu Scans launcher icon to fill edge-to-edge on squircle/rounded-square home screens with zero black border\n- Updated legacy round mipmaps to full-bleed (no black ring)\n- Seamless in-place upgrade (same package & signing key) preserving all data",
   "apkUrl": "https://github.com/eclipse-lab-dev/KomaTL/releases/latest/download/WaifuScans-latest.apk",
   "downloadUrl": "https://github.com/eclipse-lab-dev/KomaTL/releases/latest/download/WaifuScans-latest.apk"
 }
