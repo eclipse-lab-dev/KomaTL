@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -185,9 +186,9 @@ fun GlassCard(
         )
         palette.isLight -> Brush.linearGradient(
             colors = listOf(
-                Color.White.copy(alpha = 0.92f),
-                Color(0xFF8CC8FF).copy(alpha = 0.55f),
-                Color.White.copy(alpha = 0.70f)
+                Color(0xFF6B8CB5).copy(alpha = 0.56f),
+                Color(0xFF5DA9FF).copy(alpha = 0.48f),
+                Color(0xFF6B8CB5).copy(alpha = 0.52f)
             )
         )
         palette.isAmoled -> Brush.linearGradient(
@@ -222,9 +223,21 @@ fun GlassCard(
         )
     }
 
+    val shadowModifier = if (palette.isLight) {
+        Modifier.shadow(
+            elevation = 4.dp,
+            shape = shape,
+            ambientColor = Color(0x33102A4C),
+            spotColor = Color(0x2B102A4C)
+        )
+    } else {
+        Modifier
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .then(shadowModifier)
             .clip(shape)
             .background(containerColor)
             .background(sheenBrush)

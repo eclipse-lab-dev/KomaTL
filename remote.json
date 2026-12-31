@@ -1,7 +1,7 @@
 {
-  "latestVersion": "2.9.3",
-  "latestVersionCode": 33,
-  "releaseNotes": "- Hotfix: restored the floating translucent bottom navigation dock (Library, Novels, Queue, Settings) that was accidentally dropped in v2.9.2\n- Cards now glide smoothly behind the frosted glass orbs with a soft edge fade scrim\n- Keeps Rem Mist (default) & AMOLED Ghost themes, manga overlap/wipe fixes, and animated Settings accordion",
+  "latestVersion": "2.9.4",
+  "latestVersionCode": 34,
+  "releaseNotes": "- Styled Waifu Scans header wordmark to match the app icon (bold italic white Waifu + sky-blue Scans with crisp deep navy outline)\n- Added darker crisp card borders and subtle soft drop shadows on Rem Mist light mode cards matching Waifu Heaven\n- Includes v2.9.3 restored translucent floating bottom dock, manga overlap/wipe fixes, and animated Settings accordion",
   "apkUrl": "https://github.com/eclipse-lab-dev/KomaTL/releases/latest/download/WaifuScans-latest.apk",
   "downloadUrl": "https://github.com/eclipse-lab-dev/KomaTL/releases/latest/download/WaifuScans-latest.apk"
 }

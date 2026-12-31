@@ -77,16 +77,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.R
@@ -164,11 +170,7 @@ fun LibraryScreen(
                             )
                     )
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
+                    WaifuScansIconWordmark()
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
@@ -1139,5 +1141,55 @@ private fun ImportOptionTile(
                 )
             }
         }
+    }
+}
+
+/**
+ * Styled 2-color outlined wordmark lifted directly from the Waifu Scans app icon:
+ * glossy white "Waifu" + sky-blue "Scans" with deep navy stroke.
+ */
+@Composable
+private fun WaifuScansIconWordmark() {
+    val isLight = MaterialTheme.colorScheme.background.red > 0.7f
+    val outlineColor = if (isLight) Color(0xFF0A1B36) else Color(0xFF071121)
+    val wordmarkText = remember {
+        androidx.compose.ui.text.buildAnnotatedString {
+            pushStyle(
+                androidx.compose.ui.text.SpanStyle(color = Color(0xFFFFFFFF))
+            )
+            append("Waifu ")
+            pop()
+            pushStyle(
+                androidx.compose.ui.text.SpanStyle(color = Color(0xFF8CC8FF))
+            )
+            append("Scans")
+            pop()
+        }
+    }
+    val baseStyle = TextStyle(
+        fontFamily = FontFamily.Serif,
+        fontStyle = FontStyle.Italic,
+        fontWeight = FontWeight.Black,
+        fontSize = 26.sp,
+        letterSpacing = (-0.5).sp
+    )
+    Box {
+        Text(
+            text = "Waifu Scans",
+            style = baseStyle.copy(
+                color = outlineColor,
+                drawStyle = Stroke(
+                    width = 7f,
+                    miter = 4f,
+                    join = StrokeJoin.Round
+                )
+            ),
+            maxLines = 1
+        )
+        Text(
+            text = wordmarkText,
+            style = baseStyle,
+            maxLines = 1
+        )
     }
 }
