@@ -167,7 +167,11 @@ object RealEsrganUpscaler {
                     if (redirects > MAX_REDIRECTS) {
                         throw IllegalStateException("Too many redirects while downloading AI model.")
                     }
-                    currentUrl = URL(URL(currentUrl), location).toString()
+                    val nextUrl = URL(URL(currentUrl), location).toString()
+                    if (!nextUrl.startsWith("https://", ignoreCase = true)) {
+                        throw IllegalStateException("Blocked redirect to non-HTTPS model host.")
+                    }
+                    currentUrl = nextUrl
                     continue
                 }
 

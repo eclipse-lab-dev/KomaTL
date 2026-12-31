@@ -73,11 +73,11 @@ class SettingsRepository(context: Context) {
             prefs.edit().putString(KEY_ENGINE_MODE, TranslationEngineMode.AUTO_CHAIN.id).apply()
         }
         val themePreset = AppThemePreset.fromStored(prefs.getString(KEY_APP_THEME, null))
-        val groqApiKey = prefs.getString(KEY_GROQ_API_KEY, "").orEmpty()
+        val groqApiKey = KeystoreSecretCipher.decrypt(prefs.getString(KEY_GROQ_API_KEY, "").orEmpty())
         val cloudflareAccountId = prefs.getString(KEY_CLOUDFLARE_ACCOUNT_ID, "").orEmpty()
-        val cloudflareApiToken = prefs.getString(KEY_CLOUDFLARE_API_TOKEN, "").orEmpty()
-        val sarvamApiKey = prefs.getString(KEY_SARVAM_API_KEY, "").orEmpty()
-        val openRouterApiKey = prefs.getString(KEY_OPENROUTER_API_KEY, "").orEmpty()
+        val cloudflareApiToken = KeystoreSecretCipher.decrypt(prefs.getString(KEY_CLOUDFLARE_API_TOKEN, "").orEmpty())
+        val sarvamApiKey = KeystoreSecretCipher.decrypt(prefs.getString(KEY_SARVAM_API_KEY, "").orEmpty())
+        val openRouterApiKey = KeystoreSecretCipher.decrypt(prefs.getString(KEY_OPENROUTER_API_KEY, "").orEmpty())
         val characterGlossary = prefs.getString(KEY_CHARACTER_GLOSSARY, "").orEmpty()
         val upscaleResolution = UpscaleTargetResolution.fromStored(
             prefs.getString(KEY_UPSCALE_RESOLUTION, null)
@@ -93,7 +93,7 @@ class SettingsRepository(context: Context) {
         val email = prefs.getString(KEY_SIGNED_IN_EMAIL, "").orEmpty()
         val displayName = prefs.getString(KEY_SIGNED_IN_NAME, "").orEmpty()
         val photoUrl = prefs.getString(KEY_SIGNED_IN_PHOTO, "").orEmpty()
-        val gistToken = prefs.getString(KEY_GIST_TOKEN, "").orEmpty()
+        val gistToken = KeystoreSecretCipher.decrypt(prefs.getString(KEY_GIST_TOKEN, "").orEmpty())
         val gistId = prefs.getString(KEY_GIST_ID, "").orEmpty()
         val lastSyncAt = prefs.getLong(KEY_LAST_SYNC_AT, 0L)
 
@@ -202,25 +202,25 @@ class SettingsRepository(context: Context) {
     }
 
     fun updateGroqApiKey(apiKey: String): AppSettings {
-        prefs.edit().putString(KEY_GROQ_API_KEY, apiKey.trim()).apply()
+        prefs.edit().putString(KEY_GROQ_API_KEY, KeystoreSecretCipher.encrypt(apiKey)).apply()
         return loadSettings()
     }
 
     fun updateCloudflareConfig(accountId: String, apiToken: String): AppSettings {
         prefs.edit()
             .putString(KEY_CLOUDFLARE_ACCOUNT_ID, accountId.trim())
-            .putString(KEY_CLOUDFLARE_API_TOKEN, apiToken.trim())
+            .putString(KEY_CLOUDFLARE_API_TOKEN, KeystoreSecretCipher.encrypt(apiToken))
             .apply()
         return loadSettings()
     }
 
     fun updateSarvamApiKey(apiKey: String): AppSettings {
-        prefs.edit().putString(KEY_SARVAM_API_KEY, apiKey.trim()).apply()
+        prefs.edit().putString(KEY_SARVAM_API_KEY, KeystoreSecretCipher.encrypt(apiKey)).apply()
         return loadSettings()
     }
 
     fun updateOpenRouterApiKey(apiKey: String): AppSettings {
-        prefs.edit().putString(KEY_OPENROUTER_API_KEY, apiKey.trim()).apply()
+        prefs.edit().putString(KEY_OPENROUTER_API_KEY, KeystoreSecretCipher.encrypt(apiKey)).apply()
         return loadSettings()
     }
 
@@ -279,7 +279,7 @@ class SettingsRepository(context: Context) {
 
     fun saveGistConfig(token: String, gistId: String): AppSettings {
         prefs.edit()
-            .putString(KEY_GIST_TOKEN, token.trim())
+            .putString(KEY_GIST_TOKEN, KeystoreSecretCipher.encrypt(token))
             .putString(KEY_GIST_ID, gistId.trim())
             .apply()
         return loadSettings()
@@ -326,7 +326,7 @@ class SettingsRepository(context: Context) {
             arr.put(
                 JSONObject().apply {
                     put("id", entry.id)
-                    put("key", entry.key)
+                    put("key", KeystoreSecretCipher.encrypt(entry.key))
                     put("label", entry.label)
                     put("addedAt", entry.addedAt)
                 }
@@ -343,7 +343,7 @@ class SettingsRepository(context: Context) {
                 for (i in 0 until arr.length()) {
                     val obj = arr.optJSONObject(i) ?: continue
                     val id = obj.optString("id")
-                    val key = obj.optString("key")
+                    val key = KeystoreSecretCipher.decrypt(obj.optString("key"))
                     if (id.isNotBlank() && key.isNotBlank()) {
                         add(
                             ApiKeyEntry(

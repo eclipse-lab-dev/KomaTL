@@ -52,3 +52,10 @@
 # Microsoft ONNX Runtime (Real-ESRGAN 4x On-Device Super-Resolution)
 -keep class ai.onnxruntime.** { *; }
 -dontwarn ai.onnxruntime.**
+
+# Strip debug/verbose logging from release builds
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}

@@ -398,6 +398,9 @@ object KomaVaultBridge {
             var redirects = 0
             while (true) {
                 ensureActive()
+                if (!com.example.update.AppUpdateChecker.isTrustedGithubHttpsUrl(currentUrl)) {
+                    return@withContext "Blocked untrusted or non-HTTPS download URL."
+                }
                 connection?.disconnect()
                 connection = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
@@ -424,7 +427,11 @@ object KomaVaultBridge {
                     if (redirects > MAX_REDIRECTS) {
                         return@withContext "Too many redirects while downloading Waifu Heaven."
                     }
-                    currentUrl = URL(URL(currentUrl), location).toString()
+                    val nextUrl = URL(URL(currentUrl), location).toString()
+                    if (!com.example.update.AppUpdateChecker.isTrustedGithubHttpsUrl(nextUrl)) {
+                        return@withContext "Blocked redirect to untrusted or non-HTTPS host."
+                    }
+                    currentUrl = nextUrl
                     continue
                 }
 

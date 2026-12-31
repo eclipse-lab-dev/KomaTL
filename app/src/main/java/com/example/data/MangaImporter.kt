@@ -224,13 +224,20 @@ class MangaImporter(private val context: Context) {
     ): List<File> {
         val stagingCanonical = stagingDir.canonicalPath
         val extractedEntries = mutableListOf<Pair<String, File>>()
+        val maxEntries = 5_000
+        val maxSingleBytes = 100L * 1024L * 1024L
+        val maxTotalBytes = 2L * 1024L * 1024L * 1024L
         var count = 0
+        var totalBytes = 0L
 
         ZipInputStream(BufferedInputStream(FileInputStream(archiveFile))).use { zis ->
             var entry = zis.nextEntry
             while (entry != null) {
                 val entryName = entry.name
                 if (!entry.isDirectory && isSupportedImageEntry(entryName)) {
+                    if (count >= maxEntries) {
+                        throw SecurityException("Archive exceeds maximum page limit ($maxEntries).")
+                    }
                     // Zip Slip prevention: verify canonical target remains inside stagingDir
                     val targetFile = File(stagingDir, entryName)
                     val targetCanonical = targetFile.canonicalPath
@@ -239,8 +246,19 @@ class MangaImporter(private val context: Context) {
                     }
 
                     targetFile.parentFile?.mkdirs()
+                    var entryBytes = 0L
+                    val buf = ByteArray(16 * 1024)
                     FileOutputStream(targetFile).use { fos ->
-                        zis.copyTo(fos)
+                        while (true) {
+                            val read = zis.read(buf)
+                            if (read <= 0) break
+                            entryBytes += read
+                            totalBytes += read
+                            if (entryBytes > maxSingleBytes || totalBytes > maxTotalBytes) {
+                                throw SecurityException("Archive exceeds safe extracted size limit.")
+                            }
+                            fos.write(buf, 0, read)
+                        }
                     }
                     if (targetFile.length() > 0L) {
                         count++
@@ -271,7 +289,11 @@ class MangaImporter(private val context: Context) {
     ): List<File> {
         val stagingCanonical = stagingDir.canonicalPath
         val extractedEntries = mutableListOf<Pair<String, File>>()
+        val maxEntries = 5_000
+        val maxSingleBytes = 100L * 1024L * 1024L
+        val maxTotalBytes = 2L * 1024L * 1024L * 1024L
         var count = 0
+        var totalBytes = 0L
 
         try {
             FileInputStream(archiveFile).use { fis ->
@@ -283,6 +305,12 @@ class MangaImporter(private val context: Context) {
                     while (header != null) {
                         val rawName = header.fileName.orEmpty().replace('\\', '/')
                         if (!header.isDirectory && !header.isEncrypted && isSupportedImageEntry(rawName)) {
+                            if (count >= maxEntries) {
+                                throw SecurityException("RAR archive exceeds maximum page limit ($maxEntries).")
+                            }
+                            if (header.fullUnpackSize > maxSingleBytes) {
+                                throw SecurityException("RAR entry exceeds safe file size limit.")
+                            }
                             // Path traversal / Rar Slip guard
                             val targetFile = File(stagingDir, rawName)
                             val targetCanonical = targetFile.canonicalPath
@@ -294,7 +322,13 @@ class MangaImporter(private val context: Context) {
                             FileOutputStream(targetFile).use { fos ->
                                 archive.extractFile(header, fos)
                             }
-                            if (targetFile.length() > 0L) {
+                            val extractedLen = targetFile.length()
+                            totalBytes += extractedLen
+                            if (extractedLen > maxSingleBytes || totalBytes > maxTotalBytes) {
+                                targetFile.delete()
+                                throw SecurityException("RAR archive exceeds safe extracted size limit.")
+                            }
+                            if (extractedLen > 0L) {
                                 count++
                                 extractedEntries.add(rawName to targetFile)
                                 onProgress(

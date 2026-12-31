@@ -2,8 +2,10 @@ package com.example.remote
 
 import android.annotation.SuppressLint
 import android.net.Uri
+import android.net.http.SslError
 import android.os.Build
 import android.view.ViewGroup
+import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -891,6 +893,15 @@ private fun LabsWebViewPane(
 
                         override fun onPageFinished(view: WebView?, url: String?) {
                             canGoBackInWeb = view?.canGoBack() == true
+                        }
+
+                        override fun onReceivedSslError(
+                            view: WebView?,
+                            handler: SslErrorHandler?,
+                            error: SslError?
+                        ) {
+                            // Fail closed: never proceed past invalid TLS certificates
+                            handler?.cancel()
                         }
                     }
 

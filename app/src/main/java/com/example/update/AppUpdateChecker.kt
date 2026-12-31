@@ -67,6 +67,23 @@ class AppUpdateChecker {
         private const val DOWNLOAD_READ_TIMEOUT_MS = 45_000
         private const val MAX_REDIRECTS = 8
         private const val UPDATES_CACHE_SUBDIR = "updates"
+
+        internal fun isTrustedGithubHttpsUrl(rawUrl: String): Boolean {
+            return try {
+                val parsed = URL(rawUrl.trim())
+                if (!parsed.protocol.equals("https", ignoreCase = true)) return false
+                val host = parsed.host.lowercase()
+                host == "github.com" ||
+                    host == "api.github.com" ||
+                    host == "raw.githubusercontent.com" ||
+                    host == "objects.githubusercontent.com" ||
+                    host == "release-assets.githubusercontent.com" ||
+                    host.endsWith(".githubusercontent.com") ||
+                    host.endsWith(".github.com")
+            } catch (_: Exception) {
+                false
+            }
+        }
     }
 
     suspend fun checkForUpdates(): UpdateCheckResult = withContext(Dispatchers.IO) {
@@ -232,6 +249,9 @@ class AppUpdateChecker {
             var redirects = 0
             while (true) {
                 ensureActive()
+                if (!isTrustedGithubHttpsUrl(currentUrl)) {
+                    return@withContext "Blocked untrusted or non-HTTPS update URL."
+                }
                 connection?.disconnect()
                 connection = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
@@ -258,7 +278,11 @@ class AppUpdateChecker {
                     if (redirects > MAX_REDIRECTS) {
                         return@withContext "Too many redirects while downloading update."
                     }
-                    currentUrl = URL(URL(currentUrl), location).toString()
+                    val nextUrl = URL(URL(currentUrl), location).toString()
+                    if (!isTrustedGithubHttpsUrl(nextUrl)) {
+                        return@withContext "Blocked redirect to untrusted or non-HTTPS host."
+                    }
+                    currentUrl = nextUrl
                     continue
                 }
 
