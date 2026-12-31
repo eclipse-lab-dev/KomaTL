@@ -42,17 +42,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.QueuePlayNext
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.QueuePlayNext
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Surface
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -115,10 +119,12 @@ import com.example.ui.screens.ImportMangaBottomSheet
 import com.example.ui.screens.KomaVaultHandoffDialog
 import com.example.ui.screens.KomaVaultInstallDialog
 import com.example.ui.screens.LibraryScreen
+import com.example.ui.screens.LightNovelScreen
 import com.example.ui.screens.MangaReaderScreen
 import com.example.ui.screens.QueueScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.UpdateAvailableDialog
+import com.example.ui.splash.WaifuScansSplashScreen
 import com.example.ui.theme.AuroraGlassBackdrop
 import com.example.ui.theme.AuroraTeal
 import com.example.ui.theme.GlassCard
@@ -146,6 +152,12 @@ private enum class KomaTab(
         labelRes = R.string.nav_library,
         selectedIcon = Icons.Filled.CollectionsBookmark,
         unselectedIcon = Icons.Outlined.CollectionsBookmark
+    ),
+    NOVELS(
+        route = "novels",
+        labelRes = R.string.nav_novels,
+        selectedIcon = Icons.Filled.AutoStories,
+        unselectedIcon = Icons.Outlined.AutoStories
     ),
     QUEUE(
         route = "queue",
@@ -196,6 +208,8 @@ fun KomaApp(
         }
     }
 
+    var showSplash by rememberSaveable { mutableStateOf(true) }
+
     KomaTLTheme(themePreset = uiState.settings.themePreset) {
         Box(modifier = Modifier.fillMaxSize()) {
             MaintenanceGate(
@@ -217,6 +231,10 @@ fun KomaApp(
                 uiState = uiState,
                 viewModel = viewModel
             )
+
+            if (showSplash) {
+                WaifuScansSplashScreen(onFinished = { showSplash = false })
+            }
         }
     }
 }
@@ -738,6 +756,20 @@ private fun KomaAppContent(
                                     )
                                 }
 
+                                KomaTab.NOVELS -> {
+                                    LightNovelScreen(
+                                        settings = uiState.settings,
+                                        onShowMessage = { msg ->
+                                            scope.launch {
+                                                snackbarHostState.showSnackbar(
+                                                    message = msg,
+                                                    duration = SnackbarDuration.Short
+                                                )
+                                            }
+                                        }
+                                    )
+                                }
+
                                 KomaTab.QUEUE -> {
                                     QueueScreen(
                                         allChapters = uiState.chapters,
@@ -909,97 +941,82 @@ private fun GlassPillBottomBar(
     queueCount: Int,
     onSelectTab: (KomaTab) -> Unit
 ) {
+    val colorScheme = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
-        val dockShape = RoundedCornerShape(28.dp)
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(dockShape)
-                .background(GlassNavSurface)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.10f),
-                            Color.Transparent
-                        )
-                    )
-                )
-                .border(BorderStroke(1.dp, glassBorderBrush()), dockShape)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             KomaTab.entries.forEach { tab ->
                 val isSelected = selectedTab == tab
-                val pillBg by animateColorAsState(
+                val orbBg by animateColorAsState(
                     targetValue = if (isSelected) {
-                        AuroraTeal.copy(alpha = 0.22f)
+                        colorScheme.primary.copy(alpha = 0.24f)
                     } else {
-                        Color.Transparent
+                        GlassNavSurface
                     },
                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    label = "TabPillBg_${tab.route}"
+                    label = "OrbBg_${tab.route}"
                 )
-                val pillBorder by animateColorAsState(
+                val orbBorder by animateColorAsState(
                     targetValue = if (isSelected) {
-                        AuroraTeal.copy(alpha = 0.48f)
+                        colorScheme.primary.copy(alpha = 0.85f)
                     } else {
-                        Color.Transparent
+                        colorScheme.primary.copy(alpha = 0.22f)
                     },
                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    label = "TabPillBorder_${tab.route}"
+                    label = "OrbBorder_${tab.route}"
                 )
                 val contentTint by animateColorAsState(
                     targetValue = if (isSelected) {
-                        AuroraTeal
+                        colorScheme.primary
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        colorScheme.onSurfaceVariant
                     },
                     animationSpec = tween(220),
-                    label = "TabContentTint_${tab.route}"
+                    label = "OrbTint_${tab.route}"
                 )
 
-                val itemShape = RoundedCornerShape(22.dp)
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(50.dp)
-                        .clip(itemShape)
-                        .background(pillBg)
-                        .border(BorderStroke(1.dp, pillBorder), itemShape)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = ripple(color = AuroraTeal.copy(alpha = 0.35f)),
-                            onClick = { onSelectTab(tab) }
-                        )
-                        .testTag("nav_bar_${tab.route}"),
-                    contentAlignment = Alignment.Center
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                    Surface(
+                        shape = CircleShape,
+                        color = orbBg,
+                        border = BorderStroke(if (isSelected) 1.6.dp else 1.dp, orbBorder),
+                        shadowElevation = 10.dp,
+                        modifier = Modifier
+                            .size(50.dp)
+                            .clip(CircleShape)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = ripple(color = colorScheme.primary.copy(alpha = 0.35f)),
+                                onClick = { onSelectTab(tab) }
+                            )
+                            .testTag("nav_bar_${tab.route}")
                     ) {
-                        TabIconWithOptionalBadge(
-                            tab = tab,
-                            selected = isSelected,
-                            queueCount = queueCount,
-                            tint = contentTint
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(tab.labelRes),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = contentTint,
-                            maxLines = 1
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            TabIconWithOptionalBadge(
+                                tab = tab,
+                                selected = isSelected,
+                                queueCount = queueCount,
+                                tint = contentTint
+                            )
+                        }
                     }
+                    Box(
+                        modifier = Modifier
+                            .size(width = if (isSelected) 16.dp else 0.dp, height = 3.dp)
+                            .clip(CircleShape)
+                            .background(if (isSelected) colorScheme.primary else Color.Transparent)
+                    )
                 }
             }
         }

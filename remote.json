@@ -1,7 +1,7 @@
 {
-  "latestVersion": "2.8.2",
-  "latestVersionCode": 29,
-  "releaseNotes": "- Security hardening: encrypted all API keys & GitHub Gist PAT with Android Keystore (AES-256-GCM)\n- Disabled cleartext HTTP traffic with strict network_security_config.xml and disabled cloud/device auto-backup\n- Enforced HTTPS-only + trusted GitHub host allowlist on all APK & AI model downloads/redirects\n- Added zip-bomb extraction limits, scoped FileProvider paths, fail-closed WebView SSL handling, isDebuggable=false, and R8 log stripping\n- Seamless in-place upgrade (same package & signing key) preserving all data",
+  "latestVersion": "2.9.0",
+  "latestVersionCode": 30,
+  "releaseNotes": "- Added English Light Novel → Natural Conversational বাংলা translator (Novels tab): import .epub/.txt/.md or paste chapter text\n- Default Natural BN+EN style keeps natural English terms inside smooth modern spoken Bangla (plus Pure Bangla & Banglish options)\n- Built-in Light Novel Reader with Bangla / Split (EN+BN) / English modes, font sizing, Midnight/Sepia/AMOLED themes, Copy & Share\n- Added matching Waifu Heaven-style animated Rem Glow Splash Screen on app open\n- New Rem Glow default theme & sleek floating circular icon dock matching Waifu Heaven\n- Seamless in-place upgrade (same package & signing key) preserving all data",
   "apkUrl": "https://github.com/eclipse-lab-dev/KomaTL/releases/latest/download/WaifuScans-latest.apk",
   "downloadUrl": "https://github.com/eclipse-lab-dev/KomaTL/releases/latest/download/WaifuScans-latest.apk"
 }

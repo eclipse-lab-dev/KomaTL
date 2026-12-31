@@ -150,6 +150,11 @@ enum class AppThemePreset(
     val displayName: String,
     val tagline: String
 ) {
+    REM_GLOW(
+        id = "rem_glow",
+        displayName = "Rem Glow",
+        tagline = "Ice-blue & pink ribbon night"
+    ),
     CRIMSON_INK(
         id = "crimson_ink",
         displayName = "Crimson Ink",
@@ -169,11 +174,11 @@ enum class AppThemePreset(
     companion object {
         fun fromStored(value: String?): AppThemePreset {
             val trimmed = value?.trim().orEmpty()
-            if (trimmed.isEmpty()) return CRIMSON_INK
+            if (trimmed.isEmpty()) return REM_GLOW
             return entries.firstOrNull {
                 it.name.equals(trimmed, ignoreCase = true) ||
                     it.id.equals(trimmed, ignoreCase = true)
-            } ?: CRIMSON_INK
+            } ?: REM_GLOW
         }
     }
 }
@@ -268,7 +273,7 @@ data class AppSettings(
     val apiKeys: List<ApiKeyEntry> = emptyList(),
     val modelPreset: ModelPreset = ModelPreset.GEMINI_3_5_FLASH_LITE,
     val customModelId: String = "",
-    val themePreset: AppThemePreset = AppThemePreset.CRIMSON_INK,
+    val themePreset: AppThemePreset = AppThemePreset.REM_GLOW,
     val engineMode: TranslationEngineMode = TranslationEngineMode.AUTO_CHAIN,
     val groqApiKey: String = "",
     val cloudflareAccountId: String = "",

@@ -95,14 +95,37 @@ val AmoledGhostPalette = KomaThemePalette(
     isAmoled = true
 )
 
+// 0. Rem Glow (Default — matching Waifu Heaven)
+val RemGlowPalette = KomaThemePalette(
+    background = Color(0xFF070B14),
+    surface = Color(0xFF0D1424),
+    surfaceVariant = Color(0xFF131D33),
+    surfaceElevated = Color(0xFF17223B),
+    navSurface = Color(0xF50A101E),
+    border = Color(0xFF233554),
+    borderSubtle = Color(0xFF18253C),
+    primary = Color(0xFF8CC8FF),
+    onPrimary = Color(0xFF051224),
+    primaryContainer = Color(0xFF152947),
+    onPrimaryContainer = Color(0xFFD6EAFF),
+    secondary = Color(0xFFF4A7C6),
+    onSecondary = Color(0xFF2B0E1D),
+    secondaryContainer = Color(0xFF33192B),
+    onSecondaryContainer = Color(0xFFFFDCEB),
+    textPrimary = Color(0xFFF2F6FF),
+    textMuted = Color(0xFF8EA1C2),
+    isAmoled = false
+)
+
 fun paletteFor(preset: AppThemePreset): KomaThemePalette = when (preset) {
+    AppThemePreset.REM_GLOW -> RemGlowPalette
     AppThemePreset.CRIMSON_INK -> CrimsonInkPalette
     AppThemePreset.OBSIDIAN_BLUE -> ObsidianBluePalette
     AppThemePreset.AMOLED_GHOST -> AmoledGhostPalette
 }
 
-val LocalKomaThemeColors = compositionLocalOf { CrimsonInkPalette }
-val LocalAppThemePreset = compositionLocalOf { AppThemePreset.CRIMSON_INK }
+val LocalKomaThemeColors = compositionLocalOf { RemGlowPalette }
+val LocalAppThemePreset = compositionLocalOf { AppThemePreset.REM_GLOW }
 
 // Dynamic theme-aware tokens so every screen smoothly follows the active animated palette
 val AbyssalBackground: Color
