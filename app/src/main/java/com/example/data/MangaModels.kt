@@ -153,22 +153,12 @@ enum class AppThemePreset(
     REM_GLOW(
         id = "rem_glow",
         displayName = "Rem Glow",
-        tagline = "Ice-blue & pink ribbon night"
+        tagline = "Midnight navy & ice-blue glass"
     ),
-    CRIMSON_INK(
-        id = "crimson_ink",
-        displayName = "Crimson Ink",
-        tagline = "Editorial dark crimson"
-    ),
-    OBSIDIAN_BLUE(
-        id = "obsidian_blue",
-        displayName = "Obsidian Blue",
-        tagline = "Midnight cobalt glow"
-    ),
-    AMOLED_GHOST(
-        id = "amoled_ghost",
-        displayName = "AMOLED Ghost",
-        tagline = "Pure black monochrome"
+    REM_MIST(
+        id = "rem_mist",
+        displayName = "Rem Mist",
+        tagline = "Rem hair blue & frosted white glass"
     );
 
     companion object {

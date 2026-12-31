@@ -18,6 +18,7 @@ import com.example.data.SettingsRepository
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -57,17 +58,17 @@ class MangaBubbleRenderer(private val context: Context) {
         private const val TEXT_PAINT_FLAGS =
             Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG
 
-        private const val PAD_RATIO_STANDARD = 0.04f
-        private const val PAD_RATIO_RIGHT_FURIGANA = 0.10f
-        private const val PAD_MIN_STANDARD_PX = 8f
-        private const val PAD_MIN_RIGHT_PX = 16f
+        private const val PAD_RATIO_STANDARD = 0.07f
+        private const val PAD_RATIO_RIGHT_FURIGANA = 0.13f
+        private const val PAD_MIN_STANDARD_PX = 12f
+        private const val PAD_MIN_RIGHT_PX = 20f
 
-        private const val MAX_RGB_DIST = 38
+        private const val MAX_RGB_DIST = 44
         private const val MAX_RGB_DIST_SQ = MAX_RGB_DIST * MAX_RGB_DIST
         private const val MAX_MASK_PAGE_AREA_RATIO = 0.18f
-        private const val MIN_BOX_COVERAGE_RATIO = 0.60f
+        private const val MIN_BOX_COVERAGE_RATIO = 0.56f
         private const val DARK_BUBBLE_LUM_THRESHOLD = 45.0
-        private const val DILATE_RADIUS = 3
+        private const val DILATE_RADIUS = 4
         private const val ERODE_RADIUS = 2
     }
 
@@ -123,7 +124,8 @@ class MangaBubbleRenderer(private val context: Context) {
     private data class PreparedDialogueDraw(
         val displayText: String,
         val textRect: RectF,
-        val textColor: Int
+        val textColor: Int,
+        val origRect: RectF
     )
 
     suspend fun renderAndSave(
@@ -138,8 +140,9 @@ class MangaBubbleRenderer(private val context: Context) {
                 val imgW = mutableBitmap.width.toFloat()
                 val imgH = mutableBitmap.height.toFloat()
 
-                val dialogueBubbles = bubbles.filterNot { it.isSfx }
-                val sfxBubbles = bubbles.filter { it.isSfx }
+                val rawDialogueBubbles = bubbles.filterNot { it.isSfx }
+                val dialogueBubbles = deduplicateDialogueBubbles(rawDialogueBubbles, imgW, imgH)
+                val sfxBubbles = deduplicateSfxBubbles(bubbles.filter { it.isSfx }, dialogueBubbles, imgW, imgH)
 
                 // Snapshot a single fast working grid (max side 500px) BEFORE erasing any bubble
                 // so color sampling & flood-filling for every bubble read pristine page pixels.
@@ -169,10 +172,13 @@ class MangaBubbleRenderer(private val context: Context) {
                     }
                 }
 
+                // Guarantee ZERO English text overlaps (e.g. when two lines share the same flood-filled oval)
+                val resolvedForPass2 = resolveOverlappingPreparedDraws(preparedForPass2, imgW, imgH)
+
                 // =========================================================================
                 // PASS 2: DRAW LARGE, CRISP HD ENGLISH TEXT ON TOP (AFTER PASS 1 FINISHES)
                 // =========================================================================
-                for (item in preparedForPass2) {
+                for (item in resolvedForPass2) {
                     executePass2DrawEnglish(
                         canvas = canvas,
                         item = item,
@@ -297,7 +303,13 @@ class MangaBubbleRenderer(private val context: Context) {
 
         // Borderless text floating directly over artwork -> clean opaque pill fallback
         if (bubble.shape == "none") {
-            return drawFloatingNarrationPill(canvas, paddedEraseRect, displayText, imgW, imgH)
+            return drawFloatingNarrationPill(canvas, boxRect, paddedEraseRect, displayText, imgW, imgH)
+        }
+
+        // Reject absurdly oversized whole-panel boxes that would blank out character art or TOC pages
+        val boxAreaRatio = (boxRect.width() * boxRect.height()) / (imgW * imgH).coerceAtLeast(1f)
+        if (boxAreaRatio > 0.30f && displayText.length < 140) {
+            return drawFloatingNarrationPill(canvas, boxRect, paddedEraseRect, displayText, imgW, imgH)
         }
 
         val sampled = sampleBubbleInteriorColor(grid, boxRect, eraseBase)
@@ -320,16 +332,49 @@ class MangaBubbleRenderer(private val context: Context) {
                 imgW = imgW,
                 imgH = imgH
             )
+            // Safety pass: ensure ML Kit OCR-detected Japanese glyphs inside a light confirmed bubble
+            // are 100% erased (prevents stray vertical kana/furigana peeking beside English text)
+            if (!sampled.isDarkBubble &&
+                bubble.ocrYmin != null && bubble.ocrXmin != null &&
+                bubble.ocrYmax != null && bubble.ocrXmax != null
+            ) {
+                val ocrRect = RectF(
+                    (bubble.ocrXmin / 1000f) * imgW,
+                    (bubble.ocrYmin / 1000f) * imgH,
+                    (bubble.ocrXmax / 1000f) * imgW,
+                    (bubble.ocrYmax / 1000f) * imgH
+                )
+                val ocrArea = ocrRect.width() * ocrRect.height()
+                val boxArea = (boxRect.width() * boxRect.height()).coerceAtLeast(1f)
+                if (ocrRect.width() > 8f && ocrRect.height() > 8f && ocrArea <= boxArea * 1.65f) {
+                    val wipePadX = (ocrRect.width() * 0.08f).coerceIn(4f, 18f)
+                    val wipePadY = (ocrRect.height() * 0.06f).coerceIn(4f, 14f)
+                    val safeOcrWipe = RectF(
+                        (ocrRect.left - wipePadX).coerceAtLeast(maskResult.winL * grid.invScaleX),
+                        (ocrRect.top - wipePadY).coerceAtLeast(maskResult.winT * grid.invScaleY),
+                        (ocrRect.right + wipePadX).coerceAtMost((maskResult.winL + maskResult.winW) * grid.invScaleX),
+                        (ocrRect.bottom + wipePadY).coerceAtMost((maskResult.winT + maskResult.winH) * grid.invScaleY)
+                    )
+                    if (safeOcrWipe.width() > 4f && safeOcrWipe.height() > 4f) {
+                        val ocrErasePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                            style = Paint.Style.FILL
+                            color = Color.argb(255, sampled.r, sampled.g, sampled.b)
+                        }
+                        canvas.drawRoundRect(safeOcrWipe, 8f, 8f, ocrErasePaint)
+                    }
+                }
+            }
             return PreparedDialogueDraw(
                 displayText = displayText,
                 textRect = maskResult.usableInteriorHd,
-                textColor = sampled.textColor
+                textColor = sampled.textColor,
+                origRect = boxRect
             )
         }
 
-        // Fallback when mask is invalid (< 60% coverage or hit margin cap):
-        // Draw crisp solid opaque rounded pill (#F8F8FA with 2px #1A1A1A border)
-        return drawFloatingNarrationPill(canvas, paddedEraseRect, displayText, imgW, imgH)
+        // Fallback when mask is invalid (< 56% coverage or hit margin cap):
+        // Draw crisp solid opaque rounded pill (#F8F8FA with 2px #1A1A1A border), clamped to sane size
+        return drawFloatingNarrationPill(canvas, boxRect, paddedEraseRect, displayText, imgW, imgH)
     }
 
     /**
@@ -995,20 +1040,45 @@ class MangaBubbleRenderer(private val context: Context) {
      */
     private fun drawFloatingNarrationPill(
         canvas: Canvas,
+        origRect: RectF,
         paddedEraseRect: RectF,
         displayText: String,
         imgW: Float,
         imgH: Float
     ): PreparedDialogueDraw {
-        val cardRadius = (min(paddedEraseRect.width(), paddedEraseRect.height()) * 0.16f)
+        // Guard against malformed/oversized boxes (e.g., AI covering a whole character or contents list)
+        val pageArea = (imgW * imgH).coerceAtLeast(1f)
+        val rawArea = paddedEraseRect.width() * paddedEraseRect.height()
+        val isHuge = rawArea > pageArea * 0.14f ||
+            (paddedEraseRect.width() > imgW * 0.56f && paddedEraseRect.height() > imgH * 0.24f)
+
+        val pillRect = if (isHuge) {
+            val charFactor = displayText.length.coerceIn(8, 180).toFloat()
+            val targetW = (imgW * (0.16f + (charFactor / 180f) * 0.28f))
+                .coerceIn(imgW * 0.18f, min(paddedEraseRect.width(), imgW * 0.44f))
+            val targetH = (imgH * (0.055f + (charFactor / 180f) * 0.11f))
+                .coerceIn(imgH * 0.06f, min(paddedEraseRect.height(), imgH * 0.18f))
+            val cx = origRect.centerX().coerceIn(targetW * 0.5f, imgW - targetW * 0.5f)
+            val cy = origRect.centerY().coerceIn(targetH * 0.5f, imgH - targetH * 0.5f)
+            RectF(
+                (cx - targetW * 0.5f).coerceIn(0f, imgW - 16f),
+                (cy - targetH * 0.5f).coerceIn(0f, imgH - 16f),
+                (cx + targetW * 0.5f).coerceIn(16f, imgW),
+                (cy + targetH * 0.5f).coerceIn(16f, imgH)
+            )
+        } else {
+            paddedEraseRect
+        }
+
+        val cardRadius = (min(pillRect.width(), pillRect.height()) * 0.16f)
             .coerceIn(10f, 24f)
 
         val shadowOffset = 3f
         val shadowRect = RectF(
-            paddedEraseRect.left + shadowOffset,
-            paddedEraseRect.top + shadowOffset,
-            (paddedEraseRect.right + shadowOffset).coerceAtMost(imgW),
-            (paddedEraseRect.bottom + shadowOffset).coerceAtMost(imgH)
+            pillRect.left + shadowOffset,
+            pillRect.top + shadowOffset,
+            (pillRect.right + shadowOffset).coerceAtMost(imgW),
+            (pillRect.bottom + shadowOffset).coerceAtMost(imgH)
         )
         val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL
@@ -1021,7 +1091,7 @@ class MangaBubbleRenderer(private val context: Context) {
             color = Color.parseColor("#F8F8FA")
             alpha = 255
         }
-        canvas.drawRoundRect(paddedEraseRect, cardRadius, cardRadius, cardFillPaint)
+        canvas.drawRoundRect(pillRect, cardRadius, cardRadius, cardFillPaint)
 
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
@@ -1030,25 +1100,26 @@ class MangaBubbleRenderer(private val context: Context) {
         }
         val insetStroke = 1f
         val borderRect = RectF(
-            paddedEraseRect.left + insetStroke,
-            paddedEraseRect.top + insetStroke,
-            paddedEraseRect.right - insetStroke,
-            paddedEraseRect.bottom - insetStroke
+            pillRect.left + insetStroke,
+            pillRect.top + insetStroke,
+            pillRect.right - insetStroke,
+            pillRect.bottom - insetStroke
         )
         canvas.drawRoundRect(borderRect, cardRadius, cardRadius, borderPaint)
 
-        val innerPadX = (paddedEraseRect.width() * 0.06f).coerceIn(6f, 16f)
-        val innerPadY = (paddedEraseRect.height() * 0.06f).coerceIn(5f, 14f)
+        val innerPadX = (pillRect.width() * 0.06f).coerceIn(6f, 16f)
+        val innerPadY = (pillRect.height() * 0.06f).coerceIn(5f, 14f)
         val textRect = RectF(
-            paddedEraseRect.left + innerPadX,
-            paddedEraseRect.top + innerPadY,
-            paddedEraseRect.right - innerPadX,
-            paddedEraseRect.bottom - innerPadY
+            pillRect.left + innerPadX,
+            pillRect.top + innerPadY,
+            pillRect.right - innerPadX,
+            pillRect.bottom - innerPadY
         )
         return PreparedDialogueDraw(
             displayText = displayText,
             textRect = textRect,
-            textColor = Color.parseColor("#111111")
+            textColor = Color.parseColor("#111111"),
+            origRect = origRect
         )
     }
 
@@ -1224,15 +1295,36 @@ class MangaBubbleRenderer(private val context: Context) {
     }
 
     private fun bubbleToEraseRectF(bubble: TranslatedBubble, imgW: Float, imgH: Float): RectF {
-        var ymin = min(bubble.ymin, bubble.eraseYmin)
-        var xmin = min(bubble.xmin, bubble.eraseXmin)
-        var ymax = max(bubble.ymax, bubble.eraseYmax)
-        var xmax = max(bubble.xmax, bubble.eraseXmax)
+        val baseW = (bubble.xmax - bubble.xmin).coerceAtLeast(1)
+        val baseH = (bubble.ymax - bubble.ymin).coerceAtLeast(1)
+        val baseArea = baseW * baseH
 
-        bubble.ocrYmin?.let { ymin = min(ymin, it) }
-        bubble.ocrXmin?.let { xmin = min(xmin, it) }
-        bubble.ocrYmax?.let { ymax = max(ymax, it) }
-        bubble.ocrXmax?.let { xmax = max(xmax, it) }
+        var ymin = bubble.ymin
+        var xmin = bubble.xmin
+        var ymax = bubble.ymax
+        var xmax = bubble.xmax
+
+        fun safeUnion(cy1: Int, cx1: Int, cy2: Int, cx2: Int) {
+            val uY1 = min(ymin, cy1)
+            val uX1 = min(xmin, cx1)
+            val uY2 = max(ymax, cy2)
+            val uX2 = max(xmax, cx2)
+            val uArea = (uX2 - uX1).coerceAtLeast(1) * (uY2 - uY1).coerceAtLeast(1)
+            // Prevent a single mis-linked OCR/erase box from ballooning a bubble into a whole panel
+            if (uArea <= baseArea * 2.4f) {
+                ymin = uY1
+                xmin = uX1
+                ymax = uY2
+                xmax = uX2
+            }
+        }
+
+        safeUnion(bubble.eraseYmin, bubble.eraseXmin, bubble.eraseYmax, bubble.eraseXmax)
+        if (bubble.ocrYmin != null && bubble.ocrXmin != null &&
+            bubble.ocrYmax != null && bubble.ocrXmax != null
+        ) {
+            safeUnion(bubble.ocrYmin, bubble.ocrXmin, bubble.ocrYmax, bubble.ocrXmax)
+        }
 
         val left = (xmin / 1000f) * imgW
         val top = (ymin / 1000f) * imgH
@@ -1244,5 +1336,178 @@ class MangaBubbleRenderer(private val context: Context) {
             right.coerceIn(0f, imgW),
             bottom.coerceIn(0f, imgH)
         )
+    }
+
+    /**
+     * Removes duplicate / substring-fragment dialogue bubbles that target the same box so
+     * two copies of the same line never get drawn on top of each other.
+     */
+    private fun deduplicateDialogueBubbles(
+        raw: List<TranslatedBubble>,
+        imgW: Float,
+        imgH: Float
+    ): List<TranslatedBubble> {
+        if (raw.size <= 1) return raw
+        val kept = mutableListOf<TranslatedBubble>()
+        // Process longer, more complete translations first
+        val sorted = raw.sortedByDescending { normalizeForDedup(it.text).length }
+        for (candidate in sorted) {
+            val cText = normalizeForDedup(candidate.text)
+            if (cText.isEmpty()) continue
+            val cRect = bubbleToRectF(candidate, imgW, imgH)
+
+            var duplicateIdx = -1
+            for (i in kept.indices) {
+                val existing = kept[i]
+                val eRect = bubbleToRectF(existing, imgW, imgH)
+                val iou = computeRectIoU(cRect, eRect)
+                val contain = computeSmallerContainment(cRect, eRect)
+                if (iou < 0.40f && contain < 0.65f) continue
+
+                val eText = normalizeForDedup(existing.text)
+                val isTextDup = cText == eText || eText.contains(cText) || cText.contains(eText)
+                if (isTextDup || iou >= 0.78f) {
+                    duplicateIdx = i
+                    break
+                }
+            }
+
+            if (duplicateIdx >= 0) {
+                val existing = kept[duplicateIdx]
+                // Merge erase bounds so any extra Japanese characters covered by the dropped duplicate still wipe
+                kept[duplicateIdx] = existing.copy(
+                    eraseYmin = min(existing.eraseYmin, candidate.eraseYmin),
+                    eraseXmin = min(existing.eraseXmin, candidate.eraseXmin),
+                    eraseYmax = max(existing.eraseYmax, candidate.eraseYmax),
+                    eraseXmax = max(existing.eraseXmax, candidate.eraseXmax)
+                )
+            } else {
+                kept.add(candidate)
+            }
+        }
+        return kept
+    }
+
+    /**
+     * Drops stray SFX entries that duplicate text already rendered inside a dialogue bubble.
+     */
+    private fun deduplicateSfxBubbles(
+        sfxList: List<TranslatedBubble>,
+        dialogueList: List<TranslatedBubble>,
+        imgW: Float,
+        imgH: Float
+    ): List<TranslatedBubble> {
+        if (sfxList.isEmpty() || dialogueList.isEmpty()) return sfxList
+        return sfxList.filter { sfx ->
+            val sRect = bubbleToRectF(sfx, imgW, imgH)
+            val sText = normalizeForDedup(sfx.text)
+            dialogueList.none { dlg ->
+                val dRect = bubbleToRectF(dlg, imgW, imgH)
+                val dText = normalizeForDedup(dlg.text)
+                val overlap = computeSmallerContainment(sRect, dRect) >= 0.55f
+                overlap && (sText == dText || dText.contains(sText) || computeRectIoU(sRect, dRect) >= 0.65f)
+            }
+        }
+    }
+
+    /**
+     * Guarantees zero overlapping English text in Pass 2 — even when two distinct bubbles
+     * flood-fill into the same physical oval (e.g., split lines or adjacent touching bubbles).
+     */
+    private fun resolveOverlappingPreparedDraws(
+        items: List<PreparedDialogueDraw>,
+        imgW: Float,
+        imgH: Float
+    ): List<PreparedDialogueDraw> {
+        if (items.size <= 1) return items
+        val list = items.map { it.copy(textRect = RectF(it.textRect), origRect = RectF(it.origRect)) }.toMutableList()
+        val removed = BooleanArray(list.size)
+        val gap = (min(imgW, imgH) * 0.005f).coerceIn(6f, 14f)
+
+        // Two passes handle rare 3-bubble chains cleanly
+        repeat(2) {
+            for (i in 0 until list.size) {
+                if (removed[i]) continue
+                for (j in i + 1 until list.size) {
+                    if (removed[j]) continue
+                    val a = list[i]
+                    val b = list[j]
+                    val iou = computeRectIoU(a.textRect, b.textRect)
+                    val contain = computeSmallerContainment(a.textRect, b.textRect)
+                    if (iou < 0.14f && contain < 0.30f) continue
+
+                    val normA = normalizeForDedup(a.displayText)
+                    val normB = normalizeForDedup(b.displayText)
+                    if (normA == normB || normA.contains(normB)) {
+                        removed[j] = true
+                        continue
+                    }
+                    if (normB.contains(normA)) {
+                        removed[i] = true
+                        break
+                    }
+
+                    // Split the intersecting area cleanly based on original bubble center alignment
+                    val dx = b.origRect.centerX() - a.origRect.centerX()
+                    val dy = b.origRect.centerY() - a.origRect.centerY()
+                    val splitHorizontally = abs(dx) > abs(dy) * 1.35f
+
+                    if (splitHorizontally) {
+                        val leftItem = if (dx >= 0f) a else b
+                        val rightItem = if (dx >= 0f) b else a
+                        val unionL = min(leftItem.textRect.left, rightItem.textRect.left)
+                        val unionR = max(leftItem.textRect.right, rightItem.textRect.right)
+                        val mid = (unionL + unionR) / 2f
+                        val newLeftR = (mid - gap * 0.5f).coerceAtLeast(unionL + 24f)
+                        val newRightL = (mid + gap * 0.5f).coerceAtMost(unionR - 24f)
+                        leftItem.textRect.right = min(leftItem.textRect.right, newLeftR).coerceAtLeast(leftItem.textRect.left + 20f)
+                        rightItem.textRect.left = max(rightItem.textRect.left, newRightL).coerceAtMost(rightItem.textRect.right - 20f)
+                    } else {
+                        val topItem = if (dy >= 0f) a else b
+                        val botItem = if (dy >= 0f) b else a
+                        val unionT = min(topItem.textRect.top, botItem.textRect.top)
+                        val unionB = max(topItem.textRect.bottom, botItem.textRect.bottom)
+                        val mid = (unionT + unionB) / 2f
+                        val newTopB = (mid - gap * 0.5f).coerceAtLeast(unionT + 24f)
+                        val newBotT = (mid + gap * 0.5f).coerceAtMost(unionB - 24f)
+                        topItem.textRect.bottom = min(topItem.textRect.bottom, newTopB).coerceAtLeast(topItem.textRect.top + 20f)
+                        botItem.textRect.top = max(botItem.textRect.top, newBotT).coerceAtMost(botItem.textRect.bottom - 20f)
+                    }
+                }
+            }
+        }
+
+        return list.filterIndexed { index, _ -> !removed[index] }
+    }
+
+    private fun normalizeForDedup(text: String): String =
+        text.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "")
+
+    private fun computeRectIoU(a: RectF, b: RectF): Float {
+        val interL = max(a.left, b.left)
+        val interT = max(a.top, b.top)
+        val interR = min(a.right, b.right)
+        val interB = min(a.bottom, b.bottom)
+        val interW = (interR - interL).coerceAtLeast(0f)
+        val interH = (interB - interT).coerceAtLeast(0f)
+        val interArea = interW * interH
+        if (interArea <= 0f) return 0f
+        val areaA = (a.width() * a.height()).coerceAtLeast(0f)
+        val areaB = (b.width() * b.height()).coerceAtLeast(0f)
+        val union = (areaA + areaB - interArea).coerceAtLeast(1f)
+        return interArea / union
+    }
+
+    private fun computeSmallerContainment(a: RectF, b: RectF): Float {
+        val interL = max(a.left, b.left)
+        val interT = max(a.top, b.top)
+        val interR = min(a.right, b.right)
+        val interB = min(a.bottom, b.bottom)
+        val interW = (interR - interL).coerceAtLeast(0f)
+        val interH = (interB - interT).coerceAtLeast(0f)
+        val interArea = interW * interH
+        if (interArea <= 0f) return 0f
+        val minArea = min(a.width() * a.height(), b.width() * b.height()).coerceAtLeast(1f)
+        return interArea / minArea
     }
 }

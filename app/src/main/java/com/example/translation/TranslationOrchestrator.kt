@@ -129,6 +129,7 @@ class TranslationOrchestrator {
         safeGeminiIdx: Int,
         onStatusUpdate: (status: String, activeGeminiKeyIndex: Int) -> Unit
     ): PageTranslationResult {
+        val hasJapanese = hasMeaningfulJapaneseOcr(ocrBlocks)
         val hasBackupTier = settings.hasGroqKey ||
             settings.hasCloudflareConfig ||
             settings.hasSarvamKey ||
@@ -136,6 +137,7 @@ class TranslationOrchestrator {
         var triedGemini = false
         var lastFailure: PageTranslationResult.Failure? = null
         var sawAnyTransient = false
+        var sawEmptySuccess: PageTranslationResult.Success? = null
 
         // Tier 1: Google Gemini Vision
         if (settings.hasGeminiKey) {
@@ -155,7 +157,10 @@ class TranslationOrchestrator {
                 characterGlossary = settings.characterGlossary
             )
             when (geminiResult) {
-                is PageTranslationResult.Success -> return geminiResult
+                is PageTranslationResult.Success -> {
+                    if (geminiResult.bubbles.isNotEmpty() || !hasJapanese) return geminiResult
+                    sawEmptySuccess = geminiResult
+                }
                 is PageTranslationResult.Failure -> {
                     lastFailure = geminiResult
                     if (geminiResult.isTransientError) sawAnyTransient = true
@@ -166,7 +171,7 @@ class TranslationOrchestrator {
         // Tier 2: GroqCloud Fast OCR + LLM (1,000 free/day)
         if (settings.hasGroqKey) {
             onStatusUpdate(
-                if (triedGemini) "Gemini busy — using GroqCloud..." else "Translating via GroqCloud...",
+                if (triedGemini) "Gemini busy/empty — using GroqCloud..." else "Translating via GroqCloud...",
                 safeGeminiIdx
             )
             val groqResult = groqTranslator.translateBlocks(
@@ -177,7 +182,10 @@ class TranslationOrchestrator {
                 characterGlossary = settings.characterGlossary
             )
             when (groqResult) {
-                is PageTranslationResult.Success -> return groqResult
+                is PageTranslationResult.Success -> {
+                    if (groqResult.bubbles.isNotEmpty() || !hasJapanese) return groqResult
+                    if (sawEmptySuccess == null) sawEmptySuccess = groqResult
+                }
                 is PageTranslationResult.Failure -> {
                     lastFailure = groqResult
                     if (groqResult.isTransientError) sawAnyTransient = true
@@ -197,7 +205,10 @@ class TranslationOrchestrator {
                 characterGlossary = settings.characterGlossary
             )
             when (cloudflareResult) {
-                is PageTranslationResult.Success -> return cloudflareResult
+                is PageTranslationResult.Success -> {
+                    if (cloudflareResult.bubbles.isNotEmpty() || !hasJapanese) return cloudflareResult
+                    if (sawEmptySuccess == null) sawEmptySuccess = cloudflareResult
+                }
                 is PageTranslationResult.Failure -> {
                     lastFailure = cloudflareResult
                     if (cloudflareResult.isTransientError) sawAnyTransient = true
@@ -216,7 +227,10 @@ class TranslationOrchestrator {
                 characterGlossary = settings.characterGlossary
             )
             when (sarvamResult) {
-                is PageTranslationResult.Success -> return sarvamResult
+                is PageTranslationResult.Success -> {
+                    if (sarvamResult.bubbles.isNotEmpty() || !hasJapanese) return sarvamResult
+                    if (sawEmptySuccess == null) sawEmptySuccess = sarvamResult
+                }
                 is PageTranslationResult.Failure -> {
                     lastFailure = sarvamResult
                     if (sarvamResult.isTransientError) sawAnyTransient = true
@@ -236,12 +250,21 @@ class TranslationOrchestrator {
                 characterGlossary = settings.characterGlossary
             )
             when (openRouterResult) {
-                is PageTranslationResult.Success -> return openRouterResult
+                is PageTranslationResult.Success -> {
+                    if (openRouterResult.bubbles.isNotEmpty() || !hasJapanese) return openRouterResult
+                    if (sawEmptySuccess == null) sawEmptySuccess = openRouterResult
+                }
                 is PageTranslationResult.Failure -> {
                     lastFailure = openRouterResult
                     if (openRouterResult.isTransientError) sawAnyTransient = true
                 }
             }
+        }
+
+        // Only return empty success if every active tier completed without throwing an error
+        // (e.g., page contained strictly SFX art with SFX translation turned off).
+        if (sawEmptySuccess != null && lastFailure == null) {
+            return sawEmptySuccess
         }
 
         val finalFailure = lastFailure ?: PageTranslationResult.Failure(
@@ -257,4 +280,24 @@ class TranslationOrchestrator {
             finalFailure
         }
     }
+}
+
+private val JAPANESE_SCRIPT_REGEX = Regex("[\\u3040-\\u30FF\\u4E00-\\u9FFF]")
+
+/**
+ * Returns true when on-device OCR detected real Japanese dialogue/caption characters
+ * (at least 3 Hiragana/Katakana/Kanji chars across the page, ignoring bare page numbers).
+ */
+internal fun hasMeaningfulJapaneseOcr(ocrBlocks: List<OcrBlock>): Boolean {
+    if (ocrBlocks.isEmpty()) return false
+    var jpCharCount = 0
+    for (block in ocrBlocks) {
+        for (ch in block.rawText) {
+            if (JAPANESE_SCRIPT_REGEX.containsMatchIn(ch.toString())) {
+                jpCharCount++
+                if (jpCharCount >= 3) return true
+            }
+        }
+    }
+    return false
 }

@@ -31,9 +31,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Full-screen themed backdrop using the active KomaThemePalette.
- * Crimson Ink & Obsidian Blue add subtle atmospheric accent glow over the dark canvas;
- * AMOLED Ghost keeps pure #000000 OLED black with zero glow bleed.
+ * Full-screen ambient frosted backdrop using drifting Rem hair ice-blue & soft pink ribbon orbs
+ * blended smoothly over midnight navy (Rem Glow) or frosted pearl-white (Rem Mist).
  */
 @Composable
 fun AuroraGlassBackdrop(
@@ -46,61 +45,99 @@ fun AuroraGlassBackdrop(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 14_000, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 12_000, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "ThemeOrbDrift"
     )
 
+    val bgBrush = if (palette.isLight) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFFE3F0FF),
+                Color(0xFFF6FAFF),
+                Color(0xFFFFFFFF),
+                Color(0xFFECF4FF)
+            )
+        )
+    } else {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFF070C18),
+                palette.background,
+                Color(0xFF060A13)
+            )
+        )
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(palette.background)
+            .background(bgBrush)
             .drawBehind {
-                if (!palette.isAmoled) {
-                    val topOrbCenter = Offset(
-                        x = size.width * (0.85f - 0.08f * drift),
-                        y = size.height * (0.07f + 0.04f * drift)
-                    )
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                palette.primary.copy(alpha = 0.13f),
-                                palette.primary.copy(alpha = 0.03f),
-                                Color.Transparent
-                            ),
-                            center = topOrbCenter,
-                            radius = size.width * 0.80f
-                        ),
-                        radius = size.width * 0.80f,
-                        center = topOrbCenter
-                    )
+                val primaryAlpha = if (palette.isLight) 0.42f else 0.18f
+                val secondaryAlpha = if (palette.isLight) 0.28f else 0.11f
+                val thirdAlpha = if (palette.isLight) 0.24f else 0.08f
 
-                    val midOrbCenter = Offset(
-                        x = size.width * (0.12f + 0.06f * drift),
-                        y = size.height * (0.50f - 0.05f * drift)
-                    )
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                palette.secondary.copy(alpha = 0.08f),
-                                palette.secondary.copy(alpha = 0.02f),
-                                Color.Transparent
-                            ),
-                            center = midOrbCenter,
-                            radius = size.width * 0.72f
+                val topOrbCenter = Offset(
+                    x = size.width * (0.82f - 0.10f * drift),
+                    y = size.height * (0.09f + 0.05f * drift)
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF8CC8FF).copy(alpha = primaryAlpha),
+                            palette.primary.copy(alpha = primaryAlpha * 0.38f),
+                            Color.Transparent
                         ),
-                        radius = size.width * 0.72f,
-                        center = midOrbCenter
-                    )
-                }
+                        center = topOrbCenter,
+                        radius = size.width * 0.88f
+                    ),
+                    radius = size.width * 0.88f,
+                    center = topOrbCenter
+                )
+
+                val midOrbCenter = Offset(
+                    x = size.width * (0.14f + 0.08f * drift),
+                    y = size.height * (0.48f - 0.05f * drift)
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            palette.secondary.copy(alpha = secondaryAlpha),
+                            palette.secondary.copy(alpha = secondaryAlpha * 0.25f),
+                            Color.Transparent
+                        ),
+                        center = midOrbCenter,
+                        radius = size.width * 0.78f
+                    ),
+                    radius = size.width * 0.78f,
+                    center = midOrbCenter
+                )
+
+                val botOrbCenter = Offset(
+                    x = size.width * (0.76f - 0.06f * drift),
+                    y = size.height * (0.88f - 0.04f * drift)
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF9ED1FF).copy(alpha = thirdAlpha),
+                            Color.Transparent
+                        ),
+                        center = botOrbCenter,
+                        radius = size.width * 0.75f
+                    ),
+                    radius = size.width * 0.75f,
+                    center = botOrbCenter
+                )
             },
         content = content
     )
 }
 
 /**
- * Elevated opaque themed card with crisp themed border and whisper-subtle top edge sheen.
+ * Translucent ambient frosted glass card with luminous top sheen and crisp ice-blue rim.
  */
 @Composable
 fun GlassCard(
@@ -116,26 +153,43 @@ fun GlassCard(
     val borderBrush = if (accentBorderColor != null) {
         Brush.linearGradient(
             colors = listOf(
-                accentBorderColor.copy(alpha = 0.80f),
-                accentBorderColor.copy(alpha = 0.32f)
+                accentBorderColor.copy(alpha = 0.85f),
+                accentBorderColor.copy(alpha = 0.35f)
+            )
+        )
+    } else if (palette.isLight) {
+        Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.92f),
+                Color(0xFF8CC8FF).copy(alpha = 0.55f),
+                Color.White.copy(alpha = 0.70f)
             )
         )
     } else {
         Brush.linearGradient(
             colors = listOf(
-                palette.border,
-                palette.borderSubtle
+                Color(0xFF8CC8FF).copy(alpha = 0.34f),
+                palette.borderSubtle,
+                Color(0xFFF4A7C6).copy(alpha = 0.16f)
             )
         )
     }
 
-    val sheenAlpha = if (palette.isAmoled) 0.025f else 0.045f
-    val sheenBrush = Brush.verticalGradient(
-        colors = listOf(
-            Color.White.copy(alpha = sheenAlpha),
-            Color.Transparent
+    val sheenBrush = if (palette.isLight) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.55f),
+                Color(0xFF8CC8FF).copy(alpha = 0.06f)
+            )
         )
-    )
+    } else {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.08f),
+                Color.Transparent
+            )
+        )
+    }
 
     Column(
         modifier = modifier
@@ -149,17 +203,21 @@ fun GlassCard(
     )
 }
 
-/**
- * Themed border brush for buttons, dialogs, chips, and floating docks.
- */
 @Composable
 fun glassBorderBrush(accentColor: Color? = null): Brush {
     val palette = LocalKomaThemeColors.current
     return if (accentColor != null) {
         Brush.linearGradient(
             colors = listOf(
-                accentColor.copy(alpha = 0.78f),
-                accentColor.copy(alpha = 0.30f)
+                accentColor.copy(alpha = 0.82f),
+                accentColor.copy(alpha = 0.34f)
+            )
+        )
+    } else if (palette.isLight) {
+        Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.92f),
+                Color(0xFF8CC8FF).copy(alpha = 0.52f)
             )
         )
     } else {

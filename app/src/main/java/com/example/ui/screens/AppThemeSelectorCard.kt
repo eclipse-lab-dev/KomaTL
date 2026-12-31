@@ -168,16 +168,15 @@ private fun ThemePresetPill(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Dual-dot visual preview: dark surface dot + vibrant accent swatch + active check
+            // Tri-dot visual preview: base canvas + Rem hair blue + soft pink ribbon accent
             Box(
-                modifier = Modifier.height(28.dp),
+                modifier = Modifier.height(30.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    // Dark theme canvas preview dot
                     Box(
                         modifier = Modifier
                             .size(22.dp)
@@ -185,14 +184,13 @@ private fun ThemePresetPill(
                             .background(previewPalette.background)
                             .border(1.dp, previewPalette.border, CircleShape)
                     )
-                    // Accent swatch dot slightly overlapping for sleek editorial look
                     Box(
                         modifier = Modifier
                             .offset(x = (-6).dp)
-                            .size(22.dp)
+                            .size(24.dp)
                             .clip(CircleShape)
                             .background(previewPalette.primary)
-                            .border(1.5.dp, previewPalette.surface, CircleShape),
+                            .border(1.5.dp, previewPalette.surfaceElevated, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         if (isSelected) {
@@ -204,18 +202,36 @@ private fun ThemePresetPill(
                             )
                         }
                     }
+                    Box(
+                        modifier = Modifier
+                            .offset(x = (-12).dp)
+                            .size(18.dp)
+                            .clip(CircleShape)
+                            .background(previewPalette.secondary)
+                            .border(1.5.dp, previewPalette.surfaceElevated, CircleShape)
+                    )
                 }
             }
 
-            Text(
-                text = preset.displayName,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = labelColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = preset.displayName,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                    color = labelColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = if (previewPalette.isLight) "Frosted White Glass" else "Midnight Ambient",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = activePalette.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }

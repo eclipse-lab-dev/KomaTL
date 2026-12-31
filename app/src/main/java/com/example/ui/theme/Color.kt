@@ -26,102 +26,59 @@ data class KomaThemePalette(
     val onSecondaryContainer: Color,
     val textPrimary: Color,
     val textMuted: Color,
-    val isAmoled: Boolean
+    val isAmoled: Boolean = false,
+    val isLight: Boolean = false
 )
 
-// 1. Crimson Ink (Default)
-val CrimsonInkPalette = KomaThemePalette(
-    background = Color(0xFF09090B),
-    surface = Color(0xFF141418),
-    surfaceVariant = Color(0xFF1C1C22),
-    surfaceElevated = Color(0xFF1C1C22),
-    navSurface = Color(0xF5111116),
-    border = Color(0xFF27272F),
-    borderSubtle = Color(0xFF1E1E26),
-    primary = Color(0xFFFF2E54),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF33111A),
-    onPrimaryContainer = Color(0xFFFFD6DE),
-    secondary = Color(0xFFFF6B86),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFF2A141C),
-    onSecondaryContainer = Color(0xFFFFDCE3),
-    textPrimary = Color(0xFFF5F5F7),
-    textMuted = Color(0xFF9A9AA6),
-    isAmoled = false
-)
-
-// 2. Obsidian Blue
-val ObsidianBluePalette = KomaThemePalette(
-    background = Color(0xFF090C14),
-    surface = Color(0xFF121826),
-    surfaceVariant = Color(0xFF1A2336),
-    surfaceElevated = Color(0xFF1A2336),
-    navSurface = Color(0xF50F1522),
-    border = Color(0xFF24324D),
-    borderSubtle = Color(0xFF1C2740),
-    primary = Color(0xFF3B82F6),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF162B52),
-    onPrimaryContainer = Color(0xFFDBEAFE),
-    secondary = Color(0xFF60A5FA),
-    onSecondary = Color(0xFF07162E),
-    secondaryContainer = Color(0xFF162542),
-    onSecondaryContainer = Color(0xFFBFDBFE),
-    textPrimary = Color(0xFFF1F5FF),
-    textMuted = Color(0xFF8FA3C4),
-    isAmoled = false
-)
-
-// 3. AMOLED Ghost
-val AmoledGhostPalette = KomaThemePalette(
-    background = Color(0xFF000000),
-    surface = Color(0xFF111111),
-    surfaceVariant = Color(0xFF1A1A1A),
-    surfaceElevated = Color(0xFF1A1A1A),
-    navSurface = Color(0xFA0C0C0C),
-    border = Color(0xFF2A2A2A),
-    borderSubtle = Color(0xFF1E1E1E),
-    primary = Color(0xFFFFFFFF),
-    onPrimary = Color(0xFF000000),
-    primaryContainer = Color(0xFF242424),
-    onPrimaryContainer = Color(0xFFFAFAFA),
-    secondary = Color(0xFFD4D4D8),
-    onSecondary = Color(0xFF000000),
-    secondaryContainer = Color(0xFF1F1F1F),
-    onSecondaryContainer = Color(0xFFE4E4E7),
-    textPrimary = Color(0xFFFAFAFA),
-    textMuted = Color(0xFF8E8E93),
-    isAmoled = true
-)
-
-// 0. Rem Glow (Default — matching Waifu Heaven)
+// 1. Rem Glow (Midnight Navy + Ice-Blue + Ambient Glass)
 val RemGlowPalette = KomaThemePalette(
     background = Color(0xFF070B14),
-    surface = Color(0xFF0D1424),
-    surfaceVariant = Color(0xFF131D33),
-    surfaceElevated = Color(0xFF17223B),
-    navSurface = Color(0xF50A101E),
-    border = Color(0xFF233554),
-    borderSubtle = Color(0xFF18253C),
+    surface = Color(0xCC0E1629),
+    surfaceVariant = Color(0xD615203A),
+    surfaceElevated = Color(0xEB182542),
+    navSurface = Color(0xCC0B1324),
+    border = Color(0x668CC8FF),
+    borderSubtle = Color(0x2E8CC8FF),
     primary = Color(0xFF8CC8FF),
     onPrimary = Color(0xFF051224),
-    primaryContainer = Color(0xFF152947),
-    onPrimaryContainer = Color(0xFFD6EAFF),
+    primaryContainer = Color(0x388CC8FF),
+    onPrimaryContainer = Color(0xFFDCEEFF),
     secondary = Color(0xFFF4A7C6),
     onSecondary = Color(0xFF2B0E1D),
-    secondaryContainer = Color(0xFF33192B),
+    secondaryContainer = Color(0x38F4A7C6),
     onSecondaryContainer = Color(0xFFFFDCEB),
     textPrimary = Color(0xFFF2F6FF),
-    textMuted = Color(0xFF8EA1C2),
-    isAmoled = false
+    textMuted = Color(0xFF96AACD),
+    isAmoled = false,
+    isLight = false
+)
+
+// 2. Rem Mist (Rem Hair Ice-Blue + Pearl White Mixed + Ambient Translucent Frosted Glass)
+val RemMistPalette = KomaThemePalette(
+    background = Color(0xFFECF4FF),
+    surface = Color(0xBFFFFFFF),
+    surfaceVariant = Color(0xCCF2F8FF),
+    surfaceElevated = Color(0xE6FFFFFF),
+    navSurface = Color(0xC7FFFFFF),
+    border = Color(0x809CC9FF),
+    borderSubtle = Color(0x4D9CC9FF),
+    primary = Color(0xFF5DA9FF),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0x335DA9FF),
+    onPrimaryContainer = Color(0xFF0E3E78),
+    secondary = Color(0xFFEC8CB4),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0x33EC8CB4),
+    onSecondaryContainer = Color(0xFF6B2142),
+    textPrimary = Color(0xFF0E1D34),
+    textMuted = Color(0xFF4D6484),
+    isAmoled = false,
+    isLight = true
 )
 
 fun paletteFor(preset: AppThemePreset): KomaThemePalette = when (preset) {
     AppThemePreset.REM_GLOW -> RemGlowPalette
-    AppThemePreset.CRIMSON_INK -> CrimsonInkPalette
-    AppThemePreset.OBSIDIAN_BLUE -> ObsidianBluePalette
-    AppThemePreset.AMOLED_GHOST -> AmoledGhostPalette
+    AppThemePreset.REM_MIST -> RemMistPalette
 }
 
 val LocalKomaThemeColors = compositionLocalOf { RemGlowPalette }
@@ -183,10 +140,33 @@ val AuroraRose: Color
     @ReadOnlyComposable
     get() = LocalKomaThemeColors.current.primary
 
-// Semantic Status Accents (crisp across Crimson Ink, Obsidian Blue, and AMOLED Ghost)
-val EmeraldSuccess = Color(0xFF34D399)
-val EmeraldContainer = Color(0xFF0E2920)
-val AmberWarning = Color(0xFFFBBF24)
-val AmberContainer = Color(0xFF2B200B)
-val CoralError = Color(0xFFFF5C77)
-val CoralErrorContainer = Color(0xFF31121A)
+// Semantic Status Accents (theme-aware so pills stay crisp on both Rem Glow dark and Rem Mist frosted light)
+val EmeraldSuccess: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = if (LocalKomaThemeColors.current.isLight) Color(0xFF15803D) else Color(0xFF22C55E)
+
+val EmeraldContainer: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = if (LocalKomaThemeColors.current.isLight) Color(0xFFDCFCE7) else Color(0xFF0E2920)
+
+val AmberWarning: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = if (LocalKomaThemeColors.current.isLight) Color(0xFFB45309) else Color(0xFFF59E0B)
+
+val AmberContainer: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = if (LocalKomaThemeColors.current.isLight) Color(0xFFFEF3C7) else Color(0xFF2B200B)
+
+val CoralError: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = if (LocalKomaThemeColors.current.isLight) Color(0xFFE11D48) else Color(0xFFFF4D6D)
+
+val CoralErrorContainer: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = if (LocalKomaThemeColors.current.isLight) Color(0xFFFFE4EA) else Color(0xFF31121A)

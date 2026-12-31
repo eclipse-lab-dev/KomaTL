@@ -4,9 +4,16 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,12 +35,17 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -72,6 +84,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -175,6 +189,30 @@ fun SettingsScreen(
     }
 
     val revealedKeys = remember { mutableStateMapOf<String, Boolean>() }
+    var expandedSection by remember { mutableStateOf<String?>(null) }
+
+    val backupKeyCount = remember(
+        settings.hasGroqKey,
+        settings.hasCloudflareConfig,
+        settings.hasSarvamKey,
+        settings.hasOpenRouterKey
+    ) {
+        listOf(
+            settings.hasGroqKey,
+            settings.hasCloudflareConfig,
+            settings.hasSarvamKey,
+            settings.hasOpenRouterKey
+        ).count { it }
+    }
+
+    val engineBadge = when (settings.engineMode) {
+        TranslationEngineMode.AUTO_CHAIN -> "Auto"
+        TranslationEngineMode.GEMINI_ONLY -> "Gemini"
+        TranslationEngineMode.GROQ_OCR -> "Groq"
+        TranslationEngineMode.CLOUDFLARE_OCR -> "Cloudflare"
+        TranslationEngineMode.SARVAM_OCR -> "Sarvam"
+        TranslationEngineMode.OPENROUTER_VISION -> "OpenRouter"
+    }
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -186,7 +224,7 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .testTag("settings_screen_list"),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "settings_header") {
                 Text(
@@ -196,15 +234,7 @@ fun SettingsScreen(
                 )
             }
 
-            // 0. App Theme Selector (Crimson Ink, Obsidian Blue, AMOLED Ghost)
-            item(key = "app_theme_section") {
-                AppThemeSelectorCard(
-                    selectedPreset = settings.themePreset,
-                    onSelectPreset = onSelectThemePreset
-                )
-            }
-
-            // 0b. Account & Cross-App Sync (Shared with KomaVault)
+            // Pinned top card: ONLY Google login / account sync stays always visible
             item(key = "google_account_sync_section") {
                 GoogleAccountSyncCard(
                     settings = settings,
@@ -215,18 +245,58 @@ fun SettingsScreen(
                 )
             }
 
-            item(key = "shared_gist_sync_section") {
-                SharedGistSyncCard(
-                    settings = settings,
-                    isSyncing = isSyncing,
-                    onSaveGistConfig = onSaveGistConfig,
-                    onPushGist = onPushGist,
-                    onPullGist = onPullGist
-                )
+            // 1. App Theme (Rem Glow dark & Rem Mist frosted pearl-white)
+            item(key = "app_theme_section") {
+                SettingsAccordionItem(
+                    icon = Icons.Default.Palette,
+                    title = stringResource(R.string.settings_theme_section),
+                    subtitle = "Switch between Rem Glow & Rem Mist glass",
+                    badgeText = settings.themePreset.displayName,
+                    expanded = expandedSection == "theme",
+                    onToggle = { expandedSection = if (expandedSection == "theme") null else "theme" },
+                    testTag = "settings_accordion_theme"
+                ) {
+                    AppThemeSelectorCard(
+                        selectedPreset = settings.themePreset,
+                        onSelectPreset = onSelectThemePreset
+                    )
+                }
             }
 
-            // 1. Gemini API Keys Manager
+            // 2. Shared GitHub Gist Sync
+            item(key = "shared_gist_sync_section") {
+                SettingsAccordionItem(
+                    icon = Icons.Default.CloudSync,
+                    title = "Cloud Sync (Gist)",
+                    subtitle = "Sync keys & progress with Waifu Heaven",
+                    badgeText = if (settings.gistId.isNotBlank()) "Linked" else "Setup",
+                    expanded = expandedSection == "gist",
+                    onToggle = { expandedSection = if (expandedSection == "gist") null else "gist" },
+                    testTag = "settings_accordion_gist"
+                ) {
+                    SharedGistSyncCard(
+                        settings = settings,
+                        isSyncing = isSyncing,
+                        onSaveGistConfig = onSaveGistConfig,
+                        onPushGist = onPushGist,
+                        onPullGist = onPullGist
+                    )
+                }
+            }
+
+            // 3. Gemini API Keys Manager
             item(key = "api_keys_section") {
+                SettingsAccordionItem(
+                    icon = Icons.Default.Key,
+                    title = stringResource(R.string.settings_keys_section),
+                    subtitle = "Manage & rotate Gemini Vision keys",
+                    badgeText = "${settings.apiKeys.size} keys",
+                    expanded = expandedSection == "gemini_keys",
+                    onToggle = {
+                        expandedSection = if (expandedSection == "gemini_keys") null else "gemini_keys"
+                    },
+                    testTag = "settings_accordion_gemini_keys"
+                ) {
                 GlassCard(shape = RoundedCornerShape(22.dp), contentPadding = 16.dp) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -379,21 +449,45 @@ fun SettingsScreen(
                         }
                     }
                 }
+                }
             }
 
-            // 1b. Backup AI Keys (GroqCloud, Cloudflare Workers AI, Sarvam.ai, OpenRouter Vision)
+            // 4. Backup AI Keys (GroqCloud, Cloudflare Workers AI, Sarvam.ai, OpenRouter Vision)
             item(key = "backup_ai_keys_section") {
-                BackupAiKeysCard(
-                    settings = settings,
-                    onSaveGroqApiKey = onSaveGroqApiKey,
-                    onSaveCloudflareConfig = onSaveCloudflareConfig,
-                    onSaveSarvamApiKey = onSaveSarvamApiKey,
-                    onSaveOpenRouterApiKey = onSaveOpenRouterApiKey
-                )
+                SettingsAccordionItem(
+                    icon = Icons.Default.Hub,
+                    title = "Backup AI Providers",
+                    subtitle = "Groq, Cloudflare, Sarvam & OpenRouter",
+                    badgeText = if (backupKeyCount > 0) "$backupKeyCount active" else "Optional",
+                    expanded = expandedSection == "backup_ai",
+                    onToggle = {
+                        expandedSection = if (expandedSection == "backup_ai") null else "backup_ai"
+                    },
+                    testTag = "settings_accordion_backup_ai"
+                ) {
+                    BackupAiKeysCard(
+                        settings = settings,
+                        onSaveGroqApiKey = onSaveGroqApiKey,
+                        onSaveCloudflareConfig = onSaveCloudflareConfig,
+                        onSaveSarvamApiKey = onSaveSarvamApiKey,
+                        onSaveOpenRouterApiKey = onSaveOpenRouterApiKey
+                    )
+                }
             }
 
-            // 2. Translation Preferences
+            // 5. Translation Preferences
             item(key = "translation_prefs_section") {
+                SettingsAccordionItem(
+                    icon = Icons.Default.Translate,
+                    title = stringResource(R.string.settings_translation_section),
+                    subtitle = "Engine chain, models, SFX & glossary",
+                    badgeText = engineBadge,
+                    expanded = expandedSection == "translation",
+                    onToggle = {
+                        expandedSection = if (expandedSection == "translation") null else "translation"
+                    },
+                    testTag = "settings_accordion_translation"
+                ) {
                 GlassCard(
                     modifier = Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
                     shape = RoundedCornerShape(22.dp),
@@ -874,21 +968,34 @@ fun SettingsScreen(
                         )
                     }
                 }
+                }
             }
 
-            // 2a. On-Device HD Upscaler & Anime Color/Line-Art Enhancer (gated via Eclipse Core)
+            // 6. On-Device HD Upscaler & Anime Color/Line-Art Enhancer (gated via Eclipse Core)
             if (hdEnhancerEnabled) {
                 item(key = "hd_upscaler_section") {
-                    HdUpscalerSettingsCard(
-                        settings = settings,
-                        esrganModelState = esrganModelState,
-                        esrganRemoteEnabled = esrganRemoteEnabled,
-                        onDownloadEsrganModel = onDownloadEsrganModel,
-                        onUseRealEsrganAiChange = onUseRealEsrganAiChange,
-                        onSelectResolution = onSelectUpscaleResolution,
-                        onEnhanceColorContrastChange = onEnhanceColorContrastChange,
-                        onSelectSharpenStrength = onSelectSharpenStrength
-                    )
+                    SettingsAccordionItem(
+                        icon = Icons.Default.AutoAwesome,
+                        title = "HD Upscaler & AI",
+                        subtitle = "Real-ESRGAN, sharpness & color enhance",
+                        badgeText = settings.upscaleResolution.shortLabel,
+                        expanded = expandedSection == "upscaler",
+                        onToggle = {
+                            expandedSection = if (expandedSection == "upscaler") null else "upscaler"
+                        },
+                        testTag = "settings_accordion_upscaler"
+                    ) {
+                        HdUpscalerSettingsCard(
+                            settings = settings,
+                            esrganModelState = esrganModelState,
+                            esrganRemoteEnabled = esrganRemoteEnabled,
+                            onDownloadEsrganModel = onDownloadEsrganModel,
+                            onUseRealEsrganAiChange = onUseRealEsrganAiChange,
+                            onSelectResolution = onSelectUpscaleResolution,
+                            onEnhanceColorContrastChange = onEnhanceColorContrastChange,
+                            onSelectSharpenStrength = onSelectSharpenStrength
+                        )
+                    }
                 }
             }
 
@@ -972,8 +1079,19 @@ fun SettingsScreen(
                 }
             }
 
-            // 3. Direct In-App Updater (Hoisted to Root KomaApp — also auto-checks on launch)
+            // 7. Direct In-App Updater (Hoisted to Root KomaApp — also auto-checks on launch)
             item(key = "updates_section") {
+                SettingsAccordionItem(
+                    icon = Icons.Default.SystemUpdate,
+                    title = stringResource(R.string.settings_updates_section),
+                    subtitle = "Check for new Waifu Scans releases",
+                    badgeText = "v${BuildConfig.VERSION_NAME}",
+                    expanded = expandedSection == "updates",
+                    onToggle = {
+                        expandedSection = if (expandedSection == "updates") null else "updates"
+                    },
+                    testTag = "settings_accordion_updates"
+                ) {
                 GlassCard(shape = RoundedCornerShape(22.dp), contentPadding = 16.dp) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1042,10 +1160,22 @@ fun SettingsScreen(
                         )
                     }
                 }
+                }
             }
 
-            // 4. About Card + Developer Credit Card
+            // 8. About Card + Developer Credit Card
             item(key = "about_section") {
+                SettingsAccordionItem(
+                    icon = Icons.Default.Info,
+                    title = "About Waifu Scans",
+                    subtitle = "Version info & developer credits",
+                    badgeText = "v${BuildConfig.VERSION_NAME}",
+                    expanded = expandedSection == "about",
+                    onToggle = {
+                        expandedSection = if (expandedSection == "about") null else "about"
+                    },
+                    testTag = "settings_accordion_about"
+                ) {
                 GlassCard(shape = RoundedCornerShape(22.dp), contentPadding = 16.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
@@ -1133,6 +1263,7 @@ fun SettingsScreen(
                         }
                     }
                 }
+                }
             }
         }
     }
@@ -1145,6 +1276,142 @@ fun SettingsScreen(
                 showAddKeyDialog = false
             }
         )
+    }
+}
+
+@Composable
+private fun SettingsAccordionItem(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    badgeText: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    testTag: String,
+    content: @Composable () -> Unit
+) {
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 90f else 0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "SettingsAccordionChevron_$testTag"
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(testTag)
+    ) {
+        GlassCard(
+            shape = RoundedCornerShape(20.dp),
+            accentBorderColor = if (expanded) MaterialTheme.colorScheme.primary else null,
+            borderWidth = if (expanded) 1.25.dp else 1.dp,
+            contentPadding = 0.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggle)
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = if (expanded) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.size(42.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = if (expanded) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            },
+                            modifier = Modifier.size(21.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(1.dp))
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Surface(
+                    color = if (expanded) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+                    shape = RoundedCornerShape(999.dp)
+                ) {
+                    Text(
+                        text = badgeText,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (expanded) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    tint = if (expanded) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier
+                        .size(20.dp)
+                        .rotate(chevronRotation)
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            ) + fadeIn(animationSpec = tween(durationMillis = 220)),
+            exit = shrinkVertically(
+                animationSpec = spring(stiffness = Spring.StiffnessMedium)
+            ) + fadeOut(animationSpec = tween(durationMillis = 150))
+        ) {
+            Box(modifier = Modifier.padding(top = 8.dp)) {
+                content()
+            }
+        }
     }
 }
 

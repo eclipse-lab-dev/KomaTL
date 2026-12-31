@@ -289,6 +289,19 @@ class GeminiMangaTranslator {
                     when (httpResult) {
                         is HttpCallResult.Success -> {
                             val bubbles = parseBubblesFromResponse(httpResult.responseBody, ocrBlocks)
+                            if (bubbles.isEmpty() && hasMeaningfulJapaneseOcr(ocrBlocks)) {
+                                hadNonAuthResult = true
+                                modelAllKeysAuthFailed = false
+                                sawTransientError = true
+                                lastTransientCode = 502
+                                lastTransientLabel = "Empty response"
+                                lastErrorMessage = "Model returned empty or unparseable output for a page containing Japanese text."
+                                onStatusUpdate(
+                                    "$activeModelId returned empty output — retrying next model…",
+                                    keyIdx
+                                )
+                                break
+                            }
                             return@withContext PageTranslationResult.Success(
                                 bubbles = bubbles,
                                 usedKeyIndex = keyIdx
@@ -503,8 +516,9 @@ TASK INSTRUCTIONS:
    a) Return strictly ONE single entry and ONE single "box_2d" per speech bubble, thought bubble, or narration box (NEVER output two overlapping entries for the same speech bubble, and NEVER duplicate spoken text as both dialogue and SFX).
    b) For EVERY valid speech bubble, thought bubble, narration box, or (if SFX enabled) sound effect, return its matching OCR "id" (or -1 if OCR missed it), its exact refined "box_2d": [ymin, xmin, ymax, xmax] (integers 0..1000) covering ALL Japanese characters AND furigana inside that bubble WITHOUT extending onto character faces, hair, or outside the bubble border, and its natural English translation in "text".
    c) Omit page numbers, magazine margins, scanlator watermarks, or stray non-text OCR noise completely (do NOT return those IDs).
-   d) Visually inspect EVERY panel from TOP to BOTTOM, RIGHT to LEFT and ALSO add any valid speech bubble, narration box, chapter title, or (if SFX enabled) SFX that OCR missed — set "id": -1 with accurate "box_2d" coordinates covering all Japanese characters and furigana inside that bubble.
+   d) Visually inspect EVERY panel from TOP to BOTTOM, RIGHT to LEFT and ALSO add any valid speech bubble, narration box, chapter title, or (if SFX enabled) SFX that OCR missed — set "id": -1 with accurate "box_2d" coordinates covering all Japanese characters and furigana inside that bubble. NEVER skip short, whispered, truncated, or expressive speech/thought bubbles (even 2-3 characters, interjections, ellipses, or small corner captions).
    e) If two or more OCR blocks split a single speech bubble, combine their full translation into ONE single entry under the primary OCR block's "id" with "isSfx": false and set "box_2d" to cover all Japanese text and furigana inside that bubble (omitting redundant fragment IDs).
+   f) Keep every "box_2d" tightly fitted around its individual bubble/caption ONLY — NEVER emit an oversized box spanning an entire panel, character illustration, or full table-of-contents page.
 2. STRICT isSfx RULE:
    - ALL spoken dialogue, shouts, whispers, thought bubbles, and narration MUST have "isSfx": false (even colored red/pink/blue text or hand-lettered dialogue inside bubbles).
    - $sfxRule
