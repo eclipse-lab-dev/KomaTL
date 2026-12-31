@@ -1,7 +1,7 @@
 {
-  "latestVersion": "2.9.2",
-  "latestVersionCode": 32,
-  "releaseNotes": "- Updated App Theme options to exactly Rem Mist (default: Rem hair ice-blue + frosted pearl-white glass) and AMOLED Ghost (pure black monochrome OLED with crisp silver glass rims)\n- Removed Rem Glow, Crimson Ink, and Obsidian Blue themes\n- Includes all v2.9.1 fixes: zero manga text overlaps, capped narration pills, stronger Japanese wiping, empty-page retry/fallback, and animated Settings accordion",
+  "latestVersion": "2.9.3",
+  "latestVersionCode": 33,
+  "releaseNotes": "- Hotfix: restored the floating translucent bottom navigation dock (Library, Novels, Queue, Settings) that was accidentally dropped in v2.9.2\n- Cards now glide smoothly behind the frosted glass orbs with a soft edge fade scrim\n- Keeps Rem Mist (default) & AMOLED Ghost themes, manga overlap/wipe fixes, and animated Settings accordion",
   "apkUrl": "https://github.com/eclipse-lab-dev/KomaTL/releases/latest/download/WaifuScans-latest.apk",
   "downloadUrl": "https://github.com/eclipse-lab-dev/KomaTL/releases/latest/download/WaifuScans-latest.apk"
 }

@@ -828,6 +828,21 @@ private fun KomaAppContent(
                                 }
                             }
                         }
+
+                        // Floating translucent frosted-glass bottom dock overlaid over scrolling content
+                        if (!useNavRail) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                            ) {
+                                GlassPillBottomBar(
+                                    selectedTab = selectedTab,
+                                    queueCount = uiState.queuedChapterIds.size,
+                                    onSelectTab = { selectedTab = it }
+                                )
+                            }
+                        }
                     }
                 }
             }
