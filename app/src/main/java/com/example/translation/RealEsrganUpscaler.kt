@@ -149,7 +149,7 @@ object RealEsrganUpscaler {
                     instanceFollowRedirects = false
                     useCaches = false
                     setRequestProperty("Accept", "application/octet-stream, */*")
-                    setRequestProperty("User-Agent", "Kana-Android")
+                    setRequestProperty("User-Agent", "WaifuScans-Android")
                 }
 
                 val code = connection.responseCode

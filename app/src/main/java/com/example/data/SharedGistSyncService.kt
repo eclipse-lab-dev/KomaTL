@@ -117,7 +117,7 @@ class SharedGistSyncService {
 
             val requestBody = JSONObject().apply {
                 if (!isPatch) {
-                    put("description", "Yomi & Kana Shared Private Cloud Sync")
+                    put("description", "Waifu Heaven & Waifu Scans Shared Private Cloud Sync")
                     put("public", false)
                 }
                 put("files", filesObj)
@@ -145,7 +145,7 @@ class SharedGistSyncService {
                 chaptersSynced = chapters.size,
                 preservedKomaVaultKeys = preservedExistingKeys,
                 message = if (isPatch) {
-                    "Merged Kana into shared Gist"
+                    "Merged Waifu Scans into shared Gist"
                 } else {
                     "Created shared private Gist backup"
                 }
@@ -241,7 +241,7 @@ class SharedGistSyncService {
             }
 
             if (!foundAnyJson) {
-                throw IOException("No Kana or Yomi JSON files were found in this Gist.")
+                throw IOException("No Waifu Scans or Waifu Heaven JSON files were found in this Gist.")
             }
 
             SharedGistPullOutcome(

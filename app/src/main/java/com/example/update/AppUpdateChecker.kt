@@ -54,7 +54,7 @@ sealed interface ApkDownloadResult {
 class AppUpdateChecker {
 
     companion object {
-        private const val REPO_SLUG = "debnathrahul18182112-lab/KomaTL"
+        private const val REPO_SLUG = "eclipse-lab-dev/KomaTL"
         private const val GITHUB_CONTENTS_REMOTE_JSON_URL =
             "https://api.github.com/repos/$REPO_SLUG/contents/remote.json"
         private const val REMOTE_JSON_URL =
@@ -80,7 +80,7 @@ class AppUpdateChecker {
                 "Accept" to "application/vnd.github.raw+json",
                 "Cache-Control" to "no-cache",
                 "Pragma" to "no-cache",
-                "User-Agent" to "Kana-Android"
+                "User-Agent" to "WaifuScans-Android"
             )
         )
         if (contentsOutcome != null) {
@@ -94,7 +94,7 @@ class AppUpdateChecker {
             extraHeaders = mapOf(
                 "Accept" to "application/json",
                 "Cache-Control" to "no-cache",
-                "User-Agent" to "Kana-Android"
+                "User-Agent" to "WaifuScans-Android"
             )
         )
         if (rawOutcome != null) {
@@ -136,8 +136,8 @@ class AppUpdateChecker {
         }
 
         val safeVersion = updateInfo.latestVersion.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val targetFile = File(updatesDir, "Kana-v$safeVersion.apk")
-        val tempFile = File(updatesDir, "Kana-v$safeVersion.apk.part")
+        val targetFile = File(updatesDir, "WaifuScans-v$safeVersion.apk")
+        val tempFile = File(updatesDir, "WaifuScans-v$safeVersion.apk.part")
 
         var lastError = "Could not download the update package."
 
@@ -350,7 +350,7 @@ class AppUpdateChecker {
 
     private fun buildDirectReleaseApkUrl(version: String): String {
         val clean = version.trim().removePrefix("v")
-        return "https://github.com/$REPO_SLUG/releases/download/v$clean/Kana-v$clean.apk"
+        return "https://github.com/$REPO_SLUG/releases/download/v$clean/WaifuScans-v$clean.apk"
     }
 
     private fun evaluateUpdate(
@@ -412,7 +412,7 @@ class AppUpdateChecker {
             mapOf(
                 "Accept" to "application/vnd.github+json",
                 "Cache-Control" to "no-cache",
-                "User-Agent" to "Kana-Android"
+                "User-Agent" to "WaifuScans-Android"
             )
         ) ?: return null
         return try {
@@ -467,7 +467,7 @@ class AppUpdateChecker {
                 useCaches = false
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("Cache-Control", "no-cache")
-                setRequestProperty("User-Agent", "Kana-Android")
+                setRequestProperty("User-Agent", "WaifuScans-Android")
                 for ((header, value) in extraHeaders) {
                     setRequestProperty(header, value)
                 }

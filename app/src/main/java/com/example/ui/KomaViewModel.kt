@@ -491,7 +491,7 @@ class KomaViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
-                    komaVaultProgress = ExportProgress("Preparing \"${chapter.title}\" for Yomi…")
+                    komaVaultProgress = ExportProgress("Preparing \"${chapter.title}\" for Waifu Heaven…")
                 )
             }
             val result = KomaVaultBridge.openChapterInKomaVault(appContext, chapter) { progress ->
@@ -502,7 +502,7 @@ class KomaViewModel(application: Application) : AndroidViewModel(application) {
                 is KomaVaultOpenResult.OpenedInKomaVault -> {
                     _events.emit(
                         KomaUiEvent.ShowSnackbar(
-                            "Opened \"${result.chapterTitle}\" in Yomi (${result.translatedPages}/${result.totalPages} translated)"
+                            "Opened \"${result.chapterTitle}\" in Waifu Heaven (${result.translatedPages}/${result.totalPages} translated)"
                         )
                     )
                 }
@@ -956,7 +956,7 @@ class KomaViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(settings = updated, isSyncing = false) }
                 _events.emit(
                     KomaUiEvent.ShowSnackbar(
-                        "Synced ${chapters.size} chapter(s) locally — add your shared Yomi Gist below for cloud sync"
+                        "Synced ${chapters.size} chapter(s) locally — add your shared Waifu Heaven Gist below for cloud sync"
                     )
                 )
             }
@@ -1023,9 +1023,9 @@ class KomaViewModel(application: Application) : AndroidViewModel(application) {
                     _uiState.update { it.copy(settings = updated) }
                     val summary = buildString {
                         append("Pulled shared sync: ")
-                        append("${pulled.komaTlChaptersInCloud} Kana chapter(s)")
+                        append("${pulled.komaTlChaptersInCloud} Waifu Scans chapter(s)")
                         if (pulled.komaVaultComicsInCloud > 0 || pulled.komaVaultSitesInCloud > 0) {
-                            append(" • ${pulled.komaVaultComicsInCloud} Yomi comic(s)")
+                            append(" • ${pulled.komaVaultComicsInCloud} Waifu Heaven comic(s)")
                         }
                     }
                     _events.emit(KomaUiEvent.ShowSnackbar(summary))

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Kana</string>
+    <string name="app_name">Waifu Scans</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_library">Library</string>
@@ -121,13 +121,13 @@
     <string name="settings_update_downloading">Downloading update…</string>
     <string name="settings_update_install_now">Install Update</string>
     <string name="settings_update_allow_install">Allow &amp; Install</string>
-    <string name="settings_update_permission_hint">Enable \"Install unknown apps\" once for Kana to complete the in-app update.</string>
+    <string name="settings_update_permission_hint">Enable \"Install unknown apps\" once for Waifu Scans to complete the in-app update.</string>
     <string name="settings_update_later">Later</string>
 
     <string name="settings_about_section">About</string>
     <string name="settings_about_desc">Offline-first native manga library and English translation studio built for crisp reading and multi-format imports.</string>
     <string name="settings_dev_title">Built by Rahul Debnath</string>
-    <string name="settings_dev_handle">@debnathrahul18182112-lab</string>
+    <string name="settings_dev_handle">@eclipse-lab-dev</string>
 
     <!-- Accessibility Content Descriptions -->
     <string name="cd_import_manga">Import manga chapter</string>
@@ -140,22 +140,22 @@
     <string name="cd_chapter_cover">Chapter cover artwork</string>
     <string name="cd_empty_library_art">Floating manga panels illustration</string>
 
-    <!-- Yomi Companion Reader -->
-    <string name="komavault_read_button">Read in Yomi</string>
-    <string name="komavault_short_label">Yomi</string>
-    <string name="komavault_install_title">Install Yomi</string>
-    <string name="komavault_installed_title">Yomi Ready</string>
+    <!-- Waifu Heaven Companion Reader -->
+    <string name="komavault_read_button">Read in Waifu Heaven</string>
+    <string name="komavault_short_label">Waifu Heaven</string>
+    <string name="komavault_install_title">Install Waifu Heaven</string>
+    <string name="komavault_installed_title">Waifu Heaven Ready</string>
     <string name="komavault_companion_badge">Official Companion Manga Reader</string>
-    <string name="komavault_install_desc">Yomi is not installed on this device yet. Install Yomi directly to open and read your translated chapters with smooth webtoon scrolling, RTL/LTR paged reading, and offline library sync.</string>
-    <string name="komavault_installed_desc">Yomi is now installed! Tap below to open \"%1$s\" directly inside Yomi.</string>
-    <string name="komavault_install_cta">Install Yomi</string>
+    <string name="komavault_install_desc">Waifu Heaven is not installed on this device yet. Install Waifu Heaven directly to open and read your translated chapters with smooth webtoon scrolling, RTL/LTR paged reading, and offline library sync.</string>
+    <string name="komavault_installed_desc">Waifu Heaven is now installed! Tap below to open \"%1$s\" directly inside Waifu Heaven.</string>
+    <string name="komavault_install_cta">Install Waifu Heaven</string>
     <string name="komavault_install_ready">Tap to Install APK</string>
-    <string name="komavault_downloading">Downloading Yomi…</string>
-    <string name="komavault_read_now">Open in Yomi</string>
+    <string name="komavault_downloading">Downloading Waifu Heaven…</string>
+    <string name="komavault_read_now">Open in Waifu Heaven</string>
     <string name="komavault_github_fallback">GitHub Releases</string>
-    <string name="komavault_permission_hint">Enable \"Install unknown apps\" once for Kana so Android can install Yomi.</string>
-    <string name="komavault_opening_title">Opening in Yomi…</string>
-    <string name="cd_open_in_komavault">Read chapter in Yomi</string>
+    <string name="komavault_permission_hint">Enable \"Install unknown apps\" once for Waifu Scans so Android can install Waifu Heaven.</string>
+    <string name="komavault_opening_title">Opening in Waifu Heaven…</string>
+    <string name="cd_open_in_komavault">Read chapter in Waifu Heaven</string>
 
     <!-- Background Translation Notifications -->
     <string name="notif_channel_progress_name">Manga Translation Progress</string>
@@ -184,14 +184,14 @@
     <string name="notif_enhance_done_title">HD Enhancement Complete</string>
     <string name="notif_enhance_done_chapter">Enhanced %2$d pages in \"%1$s\"</string>
 
-    <!-- Account & Cross-App Sync (Shared with Yomi) -->
-    <string name="settings_account_sync">Account &amp; Yomi Sync</string>
-    <string name="settings_account_sync_desc">Sign in with the same Google account used in Yomi to keep both apps linked.</string>
+    <!-- Account & Cross-App Sync (Shared with Waifu Heaven) -->
+    <string name="settings_account_sync">Account &amp; Waifu Heaven Sync</string>
+    <string name="settings_account_sync_desc">Sign in with the same Google account used in Waifu Heaven to keep both apps linked.</string>
     <string name="settings_google_signin">Sign in with Google</string>
     <string name="settings_google_signout">Sign Out</string>
     <string name="settings_sync_now">Sync Now</string>
     <string name="settings_gist_sync">Shared Cloud Sync (GitHub Gist)</string>
-    <string name="settings_gist_sync_desc">Use the exact same GitHub Token &amp; Private Gist ID as Yomi — both apps sync cleanly inside one shared Gist.</string>
+    <string name="settings_gist_sync_desc">Use the exact same GitHub Token &amp; Private Gist ID as Waifu Heaven — both apps sync cleanly inside one shared Gist.</string>
     <string name="settings_gist_token_label">GitHub Personal Access Token (gist scope)</string>
     <string name="settings_gist_id_label">Shared Private Gist ID (blank to create)</string>
     <string name="settings_gist_save">Save</string>
@@ -256,7 +256,7 @@
     <string name="color_merge_preview_out_of_range">Out of range</string>
     <string name="color_merge_smart_match_title">AI Smart-Match Assist</string>
     <string name="color_merge_smart_match_desc">Off = instant 100% free offline spatial matching. On = uses your cloud AI key for tricky layouts while keeping exact verbatim English.</string>
-    <string name="color_merge_smart_match_no_key_hint">No cloud AI key configured — Kana will automatically use offline spatial matching.</string>
+    <string name="color_merge_smart_match_no_key_hint">No cloud AI key configured — Waifu Scans will automatically use offline spatial matching.</string>
     <string name="color_merge_same_chapter_warning">Choose two different chapters (one English reference and one Raw Colored target).</string>
     <string name="color_merge_start_cta">Start Color Merge</string>
     <string name="color_merge_cancel_cta">Cancel Merge</string>
@@ -269,14 +269,14 @@
     <string name="settings_theme_section">App Theme</string>
     <string name="settings_theme_subtitle">Switch smoothly between curated dark palettes crafted for manga reading.</string>
     <string name="settings_update_ready_title">Update Ready</string>
-    <string name="settings_update_ready_subtitle">A newer version of Kana is ready to install.</string>
+    <string name="settings_update_ready_subtitle">A newer version of Waifu Scans is ready to install.</string>
     <string name="settings_update_inplace_badge">In-place • Keeps all data</string>
     <string name="settings_update_whats_new">WHAT\'S NEW</string>
     <string name="settings_update_downloading_short">Downloading…</string>
 
     <!-- Eclipse Core Remote Control & Dynamic Labs -->
     <string name="eclipse_maintenance_badge">MAINTENANCE MODE</string>
-    <string name="eclipse_maintenance_title">Kana is Under Maintenance</string>
+    <string name="eclipse_maintenance_title">Waifu Scans is Under Maintenance</string>
     <string name="eclipse_maintenance_default_message">We are performing quick maintenance right now. Please check back in a moment.</string>
     <string name="eclipse_maintenance_retry">Retry Connection</string>
     <string name="eclipse_maintenance_checking">Checking status…</string>
@@ -284,7 +284,7 @@
     <string name="eclipse_banner_dismiss_cd">Dismiss announcement</string>
     <string name="eclipse_labs_title">Labs</string>
     <string name="eclipse_labs_subtitle">Experimental live modules</string>
-    <string name="eclipse_labs_settings_desc">Explore live experimental tools and mini-modules enabled for Kana.</string>
+    <string name="eclipse_labs_settings_desc">Explore live experimental tools and mini-modules enabled for Waifu Scans.</string>
     <string name="eclipse_labs_settings_count_one">1 module active</string>
     <string name="eclipse_labs_settings_count_many">%1$d modules active</string>
     <string name="eclipse_labs_sandbox_label">Sandboxed Labs Module</string>
@@ -315,5 +315,5 @@
     <string name="settings_esrgan_downloading">Downloading AI Upscaler… %1$d%%</string>
     <string name="settings_esrgan_toggle_title">Use Real-ESRGAN AI Upscaler</string>
     <string name="settings_esrgan_toggle_desc">Reconstructs crisp manga line-art and details with tiled 4x neural super-resolution on-device before resizing to your target resolution.</string>
-    <string name="settings_esrgan_fallback_hint">Works over Wi-Fi or 4G/5G Mobile Data. Without the model, Kana gracefully falls back to fast on-device scaling.</string>
+    <string name="settings_esrgan_fallback_hint">Works over Wi-Fi or 4G/5G Mobile Data. Without the model, Waifu Scans gracefully falls back to fast on-device scaling.</string>
 </resources>

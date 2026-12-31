@@ -147,14 +147,14 @@ fun ExportFormatBottomSheet(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Read in Yomi",
+                                text = "Read in Waifu Heaven",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Open directly in your Yomi companion reader (or install it in-app)",
+                                text = "Open directly in your Waifu Heaven companion reader (or install it in-app)",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

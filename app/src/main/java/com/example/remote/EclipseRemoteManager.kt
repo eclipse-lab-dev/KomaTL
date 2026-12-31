@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Offline-first Eclipse Core Remote Control manager for Kana.
+ * Offline-first Eclipse Core Remote Control manager for Waifu Scans.
  *
  * Loads cached configuration immediately from SharedPreferences, then refreshes live JSON
  * from GitHub Contents API (instant 0-second updates) with automatic fallback to raw GitHub.
@@ -25,9 +25,9 @@ object EclipseRemoteManager {
 
     private const val APP_ID = "kana"
     private const val GITHUB_API_URL =
-        "https://api.github.com/repos/debnathrahul18182112-lab/Hikari-Deck/contents/remote-control/apps-config.json"
+        "https://api.github.com/repos/eclipse-lab-dev/Hikari-Deck/contents/remote-control/apps-config.json"
     private const val RAW_FALLBACK_URL =
-        "https://raw.githubusercontent.com/debnathrahul18182112-lab/Hikari-Deck/main/remote-control/apps-config.json"
+        "https://raw.githubusercontent.com/eclipse-lab-dev/Hikari-Deck/main/remote-control/apps-config.json"
 
     private const val NETWORK_TIMEOUT_MS = 6_000
     private const val REFRESH_THROTTLE_MS = 15_000L

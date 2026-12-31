@@ -57,7 +57,7 @@ sealed interface KomaVaultOpenResult {
 object KomaVaultBridge {
 
     const val KOMAVAULT_PACKAGE = "com.rahuldebnath.komavault"
-    private const val KOMAVAULT_REPO_SLUG = "debnathrahul18182112-lab/KomaVault"
+    private const val KOMAVAULT_REPO_SLUG = "eclipse-lab-dev/KomaVault"
     const val KOMAVAULT_DIRECT_APK_URL =
         "https://github.com/$KOMAVAULT_REPO_SLUG/releases/latest/download/KomaVault-latest.apk"
     const val KOMAVAULT_RELEASES_URL =
@@ -112,7 +112,7 @@ object KomaVaultBridge {
             val stats = ChapterExporter(context).exportChapterToCbz(
                 chapter = chapter,
                 targetFile = targetCbz,
-                statusPrefix = "Packaging page for Yomi",
+                statusPrefix = "Packaging page for Waifu Heaven",
                 onProgress = onProgress
             ).getOrElse { err ->
                 return@withContext KomaVaultOpenResult.Error(
@@ -170,7 +170,7 @@ object KomaVaultBridge {
             throw e
         } catch (e: Exception) {
             KomaVaultOpenResult.Error(
-                "Could not open in Yomi: ${e.localizedMessage ?: "Unexpected error"}"
+                "Could not open in Waifu Heaven: ${e.localizedMessage ?: "Unexpected error"}"
             )
         }
     }
@@ -256,15 +256,16 @@ object KomaVaultBridge {
         onProgress: (ApkDownloadProgress) -> Unit
     ): ApkDownloadResult = withContext(Dispatchers.IO) {
         val candidateUrls = mutableListOf(
+            "https://github.com/$KOMAVAULT_REPO_SLUG/releases/latest/download/WaifuHeaven-latest.apk",
             "https://github.com/$KOMAVAULT_REPO_SLUG/releases/latest/download/Yomi-latest.apk",
             KOMAVAULT_DIRECT_APK_URL
         )
 
         val updatesDir = File(context.cacheDir, UPDATES_CACHE_SUBDIR).apply { mkdirs() }
-        val targetFile = File(updatesDir, "Yomi-latest.apk")
-        val tempFile = File(updatesDir, "Yomi-latest.apk.part")
+        val targetFile = File(updatesDir, "WaifuHeaven-latest.apk")
+        val tempFile = File(updatesDir, "WaifuHeaven-latest.apk.part")
 
-        var lastError = "Could not download Yomi APK."
+        var lastError = "Could not download Waifu Heaven APK."
         var triedDynamicLookup = false
         var idx = 0
 
@@ -421,7 +422,7 @@ object KomaVaultBridge {
                         ?: return@withContext "Download server returned an empty redirect."
                     redirects++
                     if (redirects > MAX_REDIRECTS) {
-                        return@withContext "Too many redirects while downloading Yomi."
+                        return@withContext "Too many redirects while downloading Waifu Heaven."
                     }
                     currentUrl = URL(URL(currentUrl), location).toString()
                     continue
@@ -429,7 +430,7 @@ object KomaVaultBridge {
 
                 if (code !in 200..299) {
                     return@withContext if (code == 404) {
-                        "Yomi release APK was not found (HTTP 404). Try GitHub Releases below."
+                        "Waifu Heaven release APK was not found (HTTP 404). Try GitHub Releases below."
                     } else {
                         "Download failed (HTTP $code)."
                     }

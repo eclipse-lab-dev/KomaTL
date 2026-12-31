@@ -118,8 +118,8 @@ internal class ColorMergeSmartMatcher {
                 systemPrompt = systemPrompt,
                 userPrompt = userPrompt,
                 extraHeaders = mapOf(
-                    "HTTP-Referer" to "https://github.com/debnathrahul18182112-lab/KomaTL",
-                    "X-Title" to "Kana"
+                    "HTTP-Referer" to "https://github.com/eclipse-lab-dev/KomaTL",
+                    "X-Title" to "Waifu Scans"
                 )
             )
             parseSmartMatchResponse(text)?.let { return@withContext it }

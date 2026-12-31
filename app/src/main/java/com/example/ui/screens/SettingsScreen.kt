@@ -1049,9 +1049,9 @@ fun SettingsScreen(
                 GlassCard(shape = RoundedCornerShape(22.dp), contentPadding = 16.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
-                            painter = painterResource(id = R.drawable.ic_komatl_fg_1796767642541),
+                            painter = painterResource(id = R.drawable.komatl_logo),
                             contentDescription = stringResource(R.string.app_name),
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .size(52.dp)
                                 .clip(RoundedCornerShape(14.dp))

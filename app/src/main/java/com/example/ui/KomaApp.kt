@@ -259,7 +259,7 @@ private fun RootUpdateDialogHost(
                 }
             } else {
                 needsInstallPermission = true
-                updateDialogError = "Please allow \"Install unknown apps\" for Kana so the update can install."
+                updateDialogError = "Please allow \"Install unknown apps\" for Waifu Scans so the update can install."
             }
         }
     }
