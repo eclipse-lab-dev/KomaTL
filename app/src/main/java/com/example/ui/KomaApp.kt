@@ -757,10 +757,11 @@ private fun KomaAppContent(
                                 }
 
                                 KomaTab.NOVELS -> {
+                                    val novelScope = rememberCoroutineScope()
                                     LightNovelScreen(
                                         settings = uiState.settings,
                                         onShowMessage = { msg ->
-                                            scope.launch {
+                                            novelScope.launch {
                                                 snackbarHostState.showSnackbar(
                                                     message = msg,
                                                     duration = SnackbarDuration.Short
